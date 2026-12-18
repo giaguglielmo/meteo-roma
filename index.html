@@ -214,7 +214,7 @@ function gVento(){
 function gModelli(){
   const svg=$('g-modelli');const ser=MODELLI.filter(m=>S.pioggia[m[0]]).map(m=>{let c=0;const cum=[0];S.pioggia[m[0]].forEach(b=>{c+=b.med||0;cum.push(c)});return[m,cum]});
   if(!ser.length)return;const top=Math.max(10,...ser.map(x=>x[1][NB]))*1.15,f=telaio(svg,0,top,'mm accumulati',passo(top));let s=f.s;
-  ser.forEach(([m,cum])=>{s+=`<polyline fill="none" stroke="${m[2]}" stroke-width="2.5" points="${cum.map((v,k)=>f.xb(k)+','+f.y(v)).join(' ')}"/><text x="${f.xb(NB)-4}" y="${f.y(cum[NB])-5}" text-anchor="end" font-size="12" font-weight="700" fill="${m[2]}">${fmt(cum[NB],0)} mm</text>`});
+  const ys=[];[...ser].sort((a,b)=>b[1][NB]-a[1][NB]).forEach(([m,cum])=>{let yy=f.y(cum[NB])-5;for(const q of ys)if(Math.abs(q-yy)<14)yy=q+14;ys.push(yy);s+=`<polyline fill="none" stroke="${m[2]}" stroke-width="2.5" points="${cum.map((v,k)=>f.xb(k)+','+f.y(v)).join(' ')}"/><text x="${f.xb(NB)-4}" y="${yy}" text-anchor="end" font-size="12" font-weight="700" fill="${m[2]}">${m[1]} ${fmt(cum[NB],0)} mm</text>`});
   svg.innerHTML=s+`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="#222"/>`;
   const gg=[0,1,2].map(g=>GG[giorno(g).getDay()]+' '+giorno(g).getDate());
   $('tab-modelli').innerHTML=`<tr><th>Modello</th>${gg.map(g=>`<th>${g}</th>`).join('')}<th>Totale</th><th>Raffica max</th><th>T min / max</th></tr>`+
@@ -240,7 +240,7 @@ const nomeMod=id=>MODELLI.find(m=>m[0]===id)?.[1]||id;
 // ---------- mappa ----------
 let MAP=null,STRATO=null,AREA=null;
 function mappaInit(){if(MAP||!window.L)return;MAP=L.map('mappa',{scrollWheelZoom:false}).setView([41.9,12.5],9);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',maxZoom:12}).addTo(MAP)}
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:12,opacity:.7}).addTo(MAP)}
 function gMappa(){
   if(!window.L){$('mappa').textContent='Mappa non disponibile (libreria non caricata).';return}
   mappaInit();const M=S.mappa;if(!M)return;const per=+$('periodo').value;
@@ -259,7 +259,7 @@ $('leg-pioggia').innerHTML=CLASSI.map(c=>`<span><i class="sw" style="background:
 $('leg-saette').innerHTML=[[1,'temporali possibili'],[2,'temporali forti'],[3,'temporali molto forti']].map(([n,t])=>`<span><b class="bolt">${'⚡'.repeat(n)}</b>${t}</span>`).join('');
 $('leg-vento').innerHTML=VENTO.map(c=>`<span><i class="sw" style="background:${c[1]}"></i>${c[2]}</span>`).join('')+'<span>▲ la freccia indica dove va il vento</span>';
 $('leg-modelli').innerHTML=MODELLI.map(m=>`<span><i class="sw" style="height:4px;background:${m[2]}"></i>${m[1]}</span>`).join('');
-$('leg-mappa').innerHTML=MAPPA_CLASSI.map((c,i)=>`<span><i class="sw" style="background:${c[1]}"></i>${i?MAPPA_CLASSI[i-1][0]:''}${c[0]<1e9?'–'+c[0]:'+'} mm</span>`).join('');
+$('leg-mappa').innerHTML=MAPPA_CLASSI.slice(1).map((c,i)=>`<span><i class="sw" style="background:${c[1]}"></i>${MAPPA_CLASSI[i][0]}${c[0]<1e9?'–'+c[0]:'+'} mm</span>`).join('');
 $('citta').innerHTML=CITTA.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
 
 // ---------- stato e caricamento ----------
