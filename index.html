@@ -79,6 +79,14 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 .tab3 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;outline:1px solid #0002}
 .dg{display:inline-block;min-width:22px;padding:0 5px;border-radius:4px;outline:1px solid #8aa;font-weight:800;margin-right:4px}
 .dnav{align-items:center}.dnav button{min-width:44px}.dnav button:disabled{opacity:.35;cursor:default}
+.al-roma{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0 6px}
+.al-card{border:1px solid var(--line);border-radius:8px;padding:12px;background:#f8fafc}.al-card h3{margin:0 0 8px;font-size:17px}
+.al-chips{display:flex;flex-wrap:wrap;gap:6px}.al-chip{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:6px;border:1px solid #0002;font-size:13px;min-width:120px}.al-chip b{font-size:14px}
+.al-0{background:#e8f5e9}.al-1{background:#ffe94d}.al-2{background:#ff9f1c}.al-3{background:#e53935;color:#fff}.al-x{background:#eef1f5}
+table.al th,table.al td{text-align:center;padding:6px 8px;border:1px solid #ccc;white-space:normal;font-size:14px}table.al td:first-child,table.al th:first-child{text-align:left}
+table.al{table-layout:fixed}table.al col.z{width:31%}
+.al-vig p{margin:4px 0;font-size:14px}.al-links a{color:var(--blu);font-weight:600}
+.tabs a .pallino{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;border:1px solid #0005;vertical-align:middle}
 .time-nav{display:flex;gap:5px;align-items:end}.time-nav button{min-width:44px;padding:8px 12px}.ctrl label[hidden],.ctrl .time-nav[hidden]{display:none!important}
 </style>
 </head>
@@ -95,7 +103,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   <div id="risultati" role="listbox" aria-label="Suggerimenti di ricerca"></div>
   <p id="run-info">Run del modello: in verifica…</p>
   <p class="links">Per il resto d'Italia: <a href="https://giaguglielmo.github.io/meteoL/">MeteoL</a></p>
-  <nav class="tabs"><a href="#previsioni" id="tab-prev" class="on">Previsioni</a><a href="#preannuncio" id="tab-pre">Preannuncio fenomeni</a></nav>
+  <nav class="tabs"><a href="#previsioni" id="tab-prev" class="on">Previsioni</a><a href="#preannuncio" id="tab-pre">Preannuncio fenomeni</a><a href="#allerte" id="tab-all">Allerte meteo</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -160,7 +168,20 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   </details>
 </section>
 </div>
-<footer>Dati: Open-Meteo.com (ICON-2I Arpae/ItaliaMeteo, ICON-EU DWD; Marine). Confini dei municipi: © OpenStreetMap, semplificati. Elaborazione automatica: è una previsione e può cambiare.</footer>
+<div id="v-all" hidden>
+<section>
+  <h2>Allerte meteo in vigore · Regione Lazio</h2>
+  <p class="nota">Livelli di allerta per rischio idrogeologico, idrogeologico per temporali e idraulico assegnati alle zone di allerta del Lazio, dal Bollettino di criticità nazionale/allerta del Dipartimento della Protezione Civile, che recepisce le valutazioni del Centro Funzionale della Regione Lazio. Fa fede sempre il documento ufficiale della Regione.</p>
+  <p class="nota" id="al-info">Caricamento…</p>
+  <div id="al-roma" class="al-roma"></div>
+  <div id="al-tab" class="scroll"></div>
+  <h2 style="margin-top:22px">Vento e neve</h2>
+  <p class="nota">Le allerte per vento e neve non sono nel bollettino di criticità nazionale: le emette la Regione Lazio con i propri avvisi, che il sito della Regione non permette di leggere automaticamente da questa pagina. Consultali qui:</p>
+  <p class="al-links"><a href="https://www.regione.lazio.it/protezione-civile/centro-funzionale-regionale/bollettini-allertamenti" target="_blank" rel="noopener">Regione Lazio · Bollettini allertamenti</a> · <a href="https://www.regione.lazio.it/protezione-civile/centro-funzionale-regionale/bollettini-criticita-idrogeologica-idraulica" target="_blank" rel="noopener">Regione Lazio · Bollettini criticità idrogeologica e idraulica</a></p>
+  <div id="al-vig" class="al-vig"></div>
+</section>
+</div>
+<footer>Dati: Open-Meteo.com (ICON-2I Arpae/ItaliaMeteo, ICON-EU DWD; Marine). Confini dei municipi: © OpenStreetMap, semplificati. Allerte: Dipartimento della Protezione Civile (CC-BY 4.0) e Regione Lazio. Elaborazione automatica: è una previsione e può cambiare.</footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -786,9 +807,59 @@ function gPreannuncio(){
 }
 $('pre-soglie').innerHTML=colgroup+`<tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`+Object.entries(SOGLIE).map(([ev,o])=>`<tr><td>${ev}</td>${o.t.map((t,j)=>`<td class="${j?'l'+j:'l0x'}">${t}</td>`).join('')}</tr>`).join('');
 $('pre-copia').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.preTxt||'');$('pre-copia').textContent='Copiato'}catch(e){$('pre-copia').textContent='Copia non riuscita'}setTimeout(()=>$('pre-copia').textContent='Copia testo',1500)});
-function vista(){const pre=location.hash==='#preannuncio';$('v-pre').hidden=!pre;$('v-prev').hidden=pre;$('tab-pre').classList.toggle('on',pre);$('tab-prev').classList.toggle('on',!pre);
+function vista(){const pre=location.hash==='#preannuncio',all=location.hash==='#allerte',prev=!pre&&!all;$('v-pre').hidden=!pre;$('v-all').hidden=!all;$('v-prev').hidden=!prev;$('tab-pre').classList.toggle('on',pre);$('tab-all').classList.toggle('on',all);$('tab-prev').classList.toggle('on',prev);
+  if(all){caricaAllerte();return}
   if(pre)gPreannuncio();else{grafici();renderOnda();if(MAP)setTimeout(()=>{MAP.invalidateSize();declutter()},50)}}
 addEventListener('hashchange',vista);
+
+// ---------- allerte ufficiali (DPC, zone di allerta del Lazio) ----------
+const DPC_CRIT='pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica',DPC_VIG='pcm-dpc/DPC-Bollettini-Vigilanza-Meteorologica';
+const ZONE_LAZIO=['Bacini Costieri Nord','Bacino Medio Tevere','Appennino di Rieti','Bacini di Roma','Aniene','Bacini Costieri Sud','Bacino del Liri'];
+const COMUNI_LAZIO=['Roma','Viterbo','Rieti','Latina','Frosinone','Tivoli','Subiaco','Sora','Cassino','Terracina','Fondi','Formia','Anzio','Velletri','Civitavecchia','Fiumicino','Guidonia Montecelio','Pomezia'];
+const RISCHI=[['Per rischio idrogeologico','Idrogeologica'],['Per rischio temporali','Idrogeologica per temporali'],['Per rischio idraulico','Idraulica']];
+const NOMI_LIV=['Nessuna allerta','Allerta gialla','Allerta arancione','Allerta rossa'],COL_LIV=['#e8f5e9','#ffe94d','#ff9f1c','#e53935'];
+const livello=t=>{t=String(t||'').toUpperCase();return /ROSSA/.test(t)?3:/ARANCIONE/.test(t)?2:/GIALLA/.test(t)?1:/NESSUNA|ASSENZA|VERDE/.test(t)?0:null};
+let ALLERTE=null,ALLERTE_P=null;
+async function prendiAllerte(){
+  const tree=await prendi(`https://api.github.com/repos/${DPC_CRIT}/git/trees/master:files`);
+  const nomi=(tree.tree||[]).map(x=>x.path).filter(n=>/^\d{8}_\d{4}\.json$/.test(n)).sort();
+  if(!nomi.length)throw new Error(tree.message||'elenco bollettini non disponibile');
+  const meta=await prendi(`https://raw.githubusercontent.com/${DPC_CRIT}/master/files/${nomi.at(-1)}`);
+  const giorni={};
+  for(const k of['today','tomorrow']){const u=meta[k]?.topo_json;if(!u)continue;const tj=await prendi(u),obj=Object.values(tj.objects||{})[0];
+    giorni[k]=(obj?.geometries||[]).map(g=>g.properties||{}).filter(p=>ZONE_LAZIO.includes(p['Nome zona'])&&(p.Comuni||[]).some(c=>COMUNI_LAZIO.includes(c)))
+      .map(p=>({zona:p['Nome zona'],roma:(p.Comuni||[]).includes('Roma'),liv:RISCHI.map(([k2])=>livello(p[k2])),testo:RISCHI.map(([k2])=>p[k2]||'')}))
+      .sort((a,b)=>ZONE_LAZIO.indexOf(a.zona)-ZONE_LAZIO.indexOf(b.zona))}
+  let vig=null;
+  for(const d of[0,-1]){try{vig=await prendi(`https://raw.githubusercontent.com/${DPC_VIG}/master/files/${iso(giorno(d)).replace(/-/g,'')}.json`);break}catch(e){}}
+  return{nome:meta.name||nomi.at(-1),data:meta.date,giorni,vig};
+}
+function caricaAllerte(forza=false){
+  if(!ALLERTE_P||forza)ALLERTE_P=prendiAllerte().then(a=>{ALLERTE=a;return a});
+  ALLERTE_P.then(renderAllerte).catch(e=>{ALLERTE_P=null;$('al-info').textContent='Allerte non disponibili ('+e.message+'). Consulta i collegamenti ufficiali più sotto.'});
+  return ALLERTE_P;
+}
+const chipLiv=(tit,l,extra='')=>`<span class="al-chip al-${l==null?'x':l}"><span>${esc(tit)}</span><b>${l==null?'n.d.':NOMI_LIV[l]}</b>${extra}</span>`;
+function renderAllerte(A){
+  $('al-info').textContent=`${A.nome} · Dipartimento della Protezione Civile${A.data?' · pubblicato '+new Date(A.data).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`;
+  const etG={today:'Oggi',tomorrow:'Domani'};
+  // riepilogo Roma Capitale: livello più alto tra le zone che comprendono il comune di Roma
+  $('al-roma').innerHTML=Object.entries(A.giorni).map(([k,Z])=>{const zr=Z.filter(z=>z.roma);
+    const chips=RISCHI.map((r,j)=>{const ls=zr.map(z=>z.liv[j]).filter(v=>v!=null);return chipLiv(r[1],ls.length?Math.max(...ls):null)}).join('');
+    return`<div class="al-card"><h3>Roma Capitale · ${etG[k]}</h3><div class="al-chips">${chips}${chipLiv('Vento',null,'<small>vedi Regione Lazio</small>').replace('n.d.','—')}${chipLiv('Neve',null,'<small>vedi Regione Lazio</small>').replace('n.d.','—')}</div><p class="nota" style="margin:8px 0 0">Zone di allerta che comprendono Roma: ${esc(zr.map(z=>z.zona).join(', ')||'–')}</p></div>`}).join('');
+  $('al-tab').innerHTML=Object.entries(A.giorni).map(([k,Z])=>`<table class="al pre"><caption>${etG[k]} · zone di allerta del Lazio</caption><colgroup><col class="z"><col><col><col></colgroup><tr><th>Zona</th>${RISCHI.map(r=>`<th>${r[1]}</th>`).join('')}</tr>`+
+    Z.map(z=>`<tr><td>${z.roma?'<b>':''}${esc(z.zona)}${z.roma?'</b> <small>(Roma)</small>':''}</td>${z.liv.map((l,j)=>`<td class="al-${l==null?'x':l}" title="${esc(z.testo[j])}">${l==null?'n.d.':NOMI_LIV[l]}</td>`).join('')}</tr>`).join('')+'</table>').join('');
+  // vigilanza meteorologica nazionale: solo venti e nevicate (non è un'allerta)
+  const V=A.vig;let h='';
+  if(V){const gg=[['today','Oggi'],['tomorrow','Domani'],['aftertomorrow','Dopodomani']];
+    const estrai=html=>{const d=document.createElement('div');d.innerHTML=html||'';return[...d.querySelectorAll('p')].map(p=>p.textContent.trim()).filter(t=>/^(Venti|Nevicate)/i.test(t))};
+    h=`<h3 style="margin:14px 0 4px">Vigilanza meteorologica nazionale · venti e nevicate</h3><p class="nota">${esc(V.name||'')}. Indicazioni del Dipartimento sui fenomeni previsti: non sono allerte.</p>`+
+      gg.map(([k,t])=>{const r=estrai(V[k]?.html_description);return r.length?`<p><b>${t}:</b> ${r.map(x=>esc(x).replace(/Lazio/g,'<mark>Lazio</mark>')).join(' · ')}</p>`:''}).join('')}
+  $('al-vig').innerHTML=h;
+  // pallino colorato sulla scheda: livello più alto oggi per Roma
+  const zr=(A.giorni.today||[]).filter(z=>z.roma),mx=Math.max(-1,...zr.flatMap(z=>z.liv).filter(v=>v!=null));
+  $('tab-all').innerHTML=`Allerte meteo${mx>=0?`<span class="pallino" style="background:${COL_LIV[mx]}" title="Roma oggi: ${NOMI_LIV[mx]}"></span>`:''}`;
+}
 
 // ---------- caricamento ----------
 async function caricaModello(m){
@@ -804,6 +875,7 @@ async function avvia(){
   $('stato').textContent=`Aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(err.length?' · non disponibile: '+err.join('; '):'');
   $('map-model').value=S.mod;await Promise.all(MODELLI.map(([m])=>aggiornaRun(m)));aggiornaOreMappa();await caricaOnda();gMappa();grafici();renderOnda();vista();
   if(err.length)riprova();
+  caricaAllerte().catch(()=>{});
 }
 // se un modello è stato rifiutato (limite di richieste), riprova dopo un minuto
 let tentativi=0;
