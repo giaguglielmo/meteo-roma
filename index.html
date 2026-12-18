@@ -374,7 +374,12 @@ const RUN_META={italia_meteo_arpae_icon_2i:'italia_meteo_arpae_icon_2i',icon_eu:
 function formatRun(ts){if(!Number.isFinite(ts))return null;const d=new Date(ts*1000);return `${d.toISOString().slice(0,10)} ${String(d.getUTCHours()).padStart(2,'0')}Z`}
 const S={mod:$('modello').value,dati:{},err:{},g3:0,sel:{tipo:'mun',i:0},punto:null,runLabel:{},runTs:{},preTxt:''};
 // istante iniziale del run (ora locale); se i metadati mancano, l'ora corrente
-function t0Mod(m){const ts=S.runTs[m];const d=Number.isFinite(ts)?new Date(ts*1000):new Date();d.setMinutes(0,0,0);return d}
+// ICON-EU: run ogni 3 h, disponibile ~4 h dopo; ICON-2I: run 00/12 UTC, disponibile ~5 h dopo
+const RUN_PASSO={italia_meteo_arpae_icon_2i:[12,5],icon_eu:[3,4]};
+function stimaRun(m){const[p,r]=RUN_PASSO[m]||[3,4],h=p*3600000;return Math.floor((Date.now()-r*3600000)/h)*h/1000}
+// i metadati a volte restano fermi (es. ICON-EU): se il run è più vecchio di 30 h o nel futuro si usa una stima
+function runEff(m){const ts=S.runTs[m],age=Date.now()-ts*1000;return(Number.isFinite(ts)&&age<30*3600000&&age>-3600000)?{ts,stima:false}:{ts:stimaRun(m),stima:true}}
+function t0Mod(m){const d=new Date(runEff(m).ts*1000);d.setMinutes(0,0,0);return d}
 
 async function aggiornaRun(m=S.mod){
   const slug=RUN_META[m];
@@ -384,11 +389,12 @@ async function aggiornaRun(m=S.mod){
     const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('metadati non disponibili');
     const j=await r.json(),run=formatRun(Number(j.last_run_initialisation_time));
     if(!run)throw new Error('timestamp assente');
-    S.runLabel[m]=run;S.runTs[m]=Number(j.last_run_initialisation_time);
-    if(m===S.mod)$('run-info').textContent=`${nomeMod(m)} · run ${run} · orario UTC`;if(m===S.mod&&location.hash==='#preannuncio')gPreannuncio();
+    S.runTs[m]=Number(j.last_run_initialisation_time);
+    const ef=runEff(m);S.runLabel[m]=ef.stima?`${formatRun(ef.ts)} (stimato: metadati fermi al ${run})`:run;
+    if(m===S.mod)$('run-info').textContent=`${nomeMod(m)} · run ${S.runLabel[m]} · orario UTC`;if(m===S.mod&&location.hash==='#preannuncio')gPreannuncio();
   }catch(e){
-    S.runTs[m]=null;
-    if(m===S.mod)$('run-info').textContent=`${nomeMod(m)} · run non disponibile dai metadati`;if(m===S.mod&&location.hash==='#preannuncio')gPreannuncio();
+    S.runTs[m]=null;S.runLabel[m]=`${formatRun(stimaRun(m))} (stimato)`;
+    if(m===S.mod)$('run-info').textContent=`${nomeMod(m)} · run ${S.runLabel[m]} · orario UTC`;if(m===S.mod&&location.hash==='#preannuncio')gPreannuncio();
   }
 }
 const etich=i=>`Municipio ${MUNICIPI[i][0]} · ${NOMI[MUNICIPI[i][0]]||''}`;
@@ -473,9 +479,7 @@ function grafici(){
 let MAP=null,STRATO=null,MARK=null,LINEE=null,ETICH=[];
 function mapTimes(){return S.dati[$('map-model').value]?.mapCel?.[0]?.time||[]}
 function mapValidIndices(){
-  const T=mapTimes(),run=S.runTs[$('map-model').value];
-  if(!Number.isFinite(run))return T.map((_,i)=>i);
-  const init=run*1000;
+  const T=mapTimes(),init=runEff($('map-model').value).ts*1000;
   return T.map((t,i)=>({i,ts:new Date(t.replace(' ','T')).getTime()})).filter(x=>Number.isFinite(x.ts)&&x.ts>=init-60000).map(x=>x.i);
 }
 function selectedRainWindow(){
