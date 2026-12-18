@@ -26,6 +26,7 @@ button{background:#f2b400;border-color:#f2b400;color:#1a1817;font-weight:700;cur
 section{padding:22px 0 8px;border-bottom:1px solid var(--line)}
 h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800}
 .nota{color:var(--mute);font-size:14px;margin:0 0 8px}
+.nota:empty{display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:6px 0}
 .leg span{display:inline-flex;align-items:center;gap:7px}
 .sw{width:22px;height:13px;display:inline-block;border-radius:2px}
@@ -35,16 +36,18 @@ svg.ch{width:100%;display:block}
 table{border-collapse:collapse;font-size:13px;width:100%}
 th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-#mappa{height:520px;border-radius:8px;margin-top:8px}
+#mappa{height:640px;border-radius:8px;margin-top:8px}
 details{margin:18px 0 30px}
 summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.mlab{background:none;border:0;box-shadow:none;font:700 12px "Libre Franklin",sans-serif;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff;text-align:center;white-space:nowrap}
 .links{margin-top:8px;font-size:14px}.links a{color:#fff}
 .tabs{display:flex;gap:4px;margin-top:14px}.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;font-weight:700;background:#ffffff22;min-height:44px}.tabs a.on{background:#fff;color:var(--blu)}
-.pre th,.pre td{white-space:normal;text-align:center;border:1px solid #ccc;padding:6px;font-size:14px}.pre th:first-child,.pre td:first-child{text-align:left;font-weight:700;width:18%}
+.pre{table-layout:fixed}
+.pre th,.pre td{white-space:normal;text-align:center;border:1px solid #ccc;padding:6px;font-size:14px;overflow-wrap:anywhere}
+.pre th:first-child,.pre td:first-child{text-align:left;font-weight:700;width:18%}
+.pre th:not(:first-child),.pre td:not(:first-child){width:20.5%}
 .pre .l1{background:#fff3b0}.pre .l2{background:#ffc078}.pre .l3{background:#ff8a80}.pre .l0x{background:#f1f3f5}
 #run-info{font-size:13px;margin:8px 0 0;color:#fff;opacity:.95}
 #risultati:empty{display:none}
@@ -54,16 +57,22 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 .pre caption{text-align:left;font-weight:800;font-size:18px;padding:12px 0 6px}
 #v-pre .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .muni-info{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f8fafc;min-height:64px}
-.muni-info strong{font-weight:800}.muni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px}
-.muni-kpi{background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px}.muni-kpi small{display:block;color:var(--mute);font-size:12px}.muni-kpi b{font-size:19px}
+.muni-info strong{font-weight:800}.muni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}
+.muni-kpi{background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px}.muni-kpi small{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px}.muni-kpi b{font-size:19px}
 .map-label-wrap{background:none;border:0;box-shadow:none}
-.map-label{background:#ffffffea;border:1px solid #777;border-radius:6px;padding:2px 6px;box-shadow:0 1px 4px #0003;font:700 12px "Libre Franklin",sans-serif;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.map-label .wx{font-size:15px}
+.map-label{background:#ffffffee;border:1px solid #777;border-radius:6px;padding:1px 5px 2px;box-shadow:0 1px 4px #0003;font:700 12px/1.15 "Libre Franklin",sans-serif;white-space:nowrap;display:inline-flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}
+.map-label.sel{border:2px solid #111;background:#fff}
+.map-label .r{display:flex;align-items:center;gap:1px;min-height:4px}
+.map-label .wx{font-size:16px;line-height:1}
+.wxn{position:relative;display:inline-block;line-height:1}.wxn i{position:absolute;right:-7px;bottom:-3px;font-size:.62em;font-style:normal}
 .beaufort-barb{display:inline-flex;align-items:center;vertical-align:middle;color:#123f8c}
 .beaufort-barb svg{display:block;overflow:visible}
+.bft-leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:3px 14px;font-size:12.5px;width:100%}
+.bft-leg>span{display:flex;align-items:center;gap:6px}
+.bft-leg .t{display:block;line-height:1.2}.bft-leg small{color:var(--mute)}
+.bft-leg .sw{flex:none;outline:1px solid #ccc}
 .temp-scale{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}.temp-gradient{height:13px;flex:1;min-width:180px;border:1px solid #bbb;border-radius:3px;background:linear-gradient(90deg,#312782,#386fbe,#7ebeda,#aacf78,#f6be37,#dc4b2a,#78142d)}.temp-scale small{width:100%;color:#555}
-.wave-dir{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:5px}.wave-dir span{padding:5px 8px;background:#f2f5f9;border-radius:5px}
-@media(max-width:600px){#mappa{height:430px}.muni-info{font-size:14px}}
+@media(max-width:600px){#mappa{height:480px}.muni-info{font-size:14px}}
 .time-nav{display:flex;gap:5px;align-items:end}.time-nav button{min-width:44px;padding:8px 12px}.ctrl label[hidden],.ctrl .time-nav[hidden]{display:none!important}
 </style>
 </head>
@@ -90,7 +99,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 <section>
   <h2>Mappa dei municipi</h2>
   <div class="ctrl" style="margin-top:4px">
-    <label>Visualizzazione<select id="map-layer"><option value="weather">Meteo</option><option value="rain">Precipitazioni cumulate</option><option value="temp">Temperatura</option><option value="wind">Vento</option></select></label>
+    <label>Visualizzazione<select id="map-layer"><option value="weather">Meteo</option><option value="rain">Precipitazioni cumulate</option><option value="temp">Temperatura</option><option value="wind">Vento medio</option><option value="gust">Vento raffica</option></select></label>
     <label id="rain-dur-wrap" hidden>Durata cumulata<select id="rain-dur"><option value="1">1 ora</option><option value="3">3 ore</option><option value="6" selected>6 ore</option><option value="12">12 ore</option><option value="24">24 ore</option><option value="48">48 ore</option><option value="72">72 ore</option></select></label>
     <label id="rain-hours-wrap" hidden>Intervallo (inizio–fine)<select id="rain-hours"><option value="">Caricamento…</option></select></label>
     <label id="map-time-wrap">Ora di riferimento<select id="map-time"><option>Caricamento…</option></select></label>
@@ -102,17 +111,17 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   <div id="mappa"></div>
   <div id="muni-info" class="muni-info" aria-live="polite">Seleziona un municipio sulla mappa.</div>
   <section id="wave-panel" hidden>
-    <h2>Mareggiata · Municipio X</h2>
-    <p class="nota">Previsione marina davanti al litorale di Ostia. Hs è l'altezza significativa; la direzione indica la provenienza delle onde.</p>
-    <svg class="ch" id="wave-chart" height="260"></svg>
-    <div id="wave-dir" class="wave-dir"></div>
-    <details><summary>Tabella oraria Hs e direzione</summary><div id="wave-table" class="scroll"></div></details>
+    <h2>Stato del mare · Municipio X</h2>
+    <p class="nota">Previsione marina davanti al litorale di Ostia. Hs è l'altezza significativa d'onda; le fasce colorate sono i gradi della scala Douglas. Sotto l'asse, le frecce indicano dove vanno le onde e la sigla da dove provengono.</p>
+    <p class="nota" id="wave-note"></p>
+    <div class="leg" id="leg-mare"></div>
+    <svg class="ch" id="wave-chart" height="330"></svg>
   </section>
 </section>
 
 <section>
   <h2 id="t-pioggia">Pioggia ogni 3 ore (72 h)</h2>
-  <p class="nota" id="n-pioggia">Copertura completa su 3 giorni locali (blocchi 01–04, 04–07… fino alle 22–01 del 3° giorno).</p>
+  <p class="nota" id="n-pioggia"></p>
   <div class="leg" id="leg-pioggia"></div>
   <div class="leg" id="leg-saette"></div>
   <svg class="ch" id="g-pioggia" height="420"></svg>
@@ -121,9 +130,9 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 <section>
   <h2 id="t-tv">Temperatura e vento (72 h)</h2>
   <div class="leg" id="leg-temp"></div>
-  <svg class="ch" id="g-temp" height="230"></svg>
+  <svg class="ch" id="g-temp" height="260"></svg>
   <div class="leg" id="leg-vento"></div>
-  <svg class="ch" id="g-vento" height="250"></svg>
+  <svg class="ch" id="g-vento" height="330"></svg>
 </section>
 </div>
 <div id="v-pre" hidden>
@@ -148,8 +157,10 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 const MUNICIPI=[["I","Municipio Roma I",[[[12.44,41.934],[12.447,41.927],[12.45,41.919],[12.449,41.918],[12.451,41.918],[12.442,41.903],[12.445,41.901],[12.451,41.906],[12.458,41.906],[12.456,41.903],[12.458,41.902],[12.454,41.901],[12.458,41.899],[12.461,41.884],[12.464,41.883],[12.475,41.883],[12.47,41.879],[12.472,41.873],[12.48,41.876],[12.483,41.873],[12.502,41.871],[12.504,41.875],[12.499,41.882],[12.519,41.889],[12.515,41.891],[12.504,41.908],[12.495,41.911],[12.485,41.908],[12.481,41.913],[12.472,41.911],[12.47,41.921],[12.458,41.926],[12.456,41.932],[12.453,41.933],[12.445,41.932],[12.443,41.935],[12.44,41.934]]]],["II","Municipio Roma II",[[[12.46,41.927],[12.462,41.924],[12.47,41.921],[12.472,41.911],[12.481,41.913],[12.485,41.908],[12.499,41.911],[12.504,41.908],[12.51,41.897],[12.516,41.893],[12.528,41.894],[12.533,41.905],[12.527,41.919],[12.528,41.929],[12.521,41.934],[12.521,41.939],[12.513,41.943],[12.506,41.939],[12.5,41.943],[12.487,41.941],[12.487,41.935],[12.485,41.933],[12.478,41.936],[12.467,41.936],[12.461,41.932],[12.46,41.927]]]],["III","Municipio Roma III",[[[12.489,41.957],[12.502,41.947],[12.5,41.943],[12.502,41.941],[12.507,41.939],[12.513,41.943],[12.521,41.939],[12.521,41.934],[12.529,41.927],[12.534,41.929],[12.542,41.927],[12.543,41.93],[12.539,41.932],[12.541,41.938],[12.568,41.947],[12.579,41.957],[12.613,41.972],[12.619,41.99],[12.602,41.996],[12.596,42.001],[12.604,42.004],[12.603,42.01],[12.609,42.012],[12.608,42.015],[12.604,42.015],[12.603,42.02],[12.613,42.02],[12.615,42.029],[12.608,42.031],[12.583,42.046],[12.58,42.055],[12.571,42.058],[12.567,42.062],[12.567,42.065],[12.563,42.068],[12.563,42.077],[12.546,42.072],[12.54,42.056],[12.555,42.053],[12.556,42.049],[12.548,42.045],[12.54,42.05],[12.534,42.046],[12.517,42.041],[12.522,42.031],[12.512,42.032],[12.521,42.023],[12.519,42.016],[12.515,42.011],[12.505,42.007],[12.514,42.002],[12.516,41.998],[12.512,41.994],[12.498,41.995],[12.496,41.992],[12.506,41.98],[12.495,41.968],[12.505,41.964],[12.501,41.96],[12.49,41.96],[12.489,41.957]]]],["IV","Municipio Roma IV",[[[12.527,41.922],[12.534,41.906],[12.528,41.894],[12.584,41.905],[12.582,41.91],[12.6,41.915],[12.593,41.921],[12.597,41.923],[12.602,41.918],[12.602,41.923],[12.615,41.926],[12.616,41.923],[12.62,41.922],[12.618,41.92],[12.621,41.918],[12.624,41.923],[12.63,41.92],[12.633,41.922],[12.639,41.92],[12.644,41.923],[12.653,41.922],[12.656,41.92],[12.665,41.923],[12.666,41.926],[12.661,41.928],[12.661,41.929],[12.668,41.928],[12.662,41.932],[12.656,41.931],[12.654,41.935],[12.656,41.942],[12.645,41.942],[12.646,41.948],[12.643,41.949],[12.642,41.952],[12.643,41.957],[12.624,41.96],[12.62,41.963],[12.62,41.967],[12.614,41.971],[12.58,41.957],[12.568,41.947],[12.541,41.938],[12.539,41.932],[12.543,41.931],[12.543,41.928],[12.53,41.927],[12.528,41.929],[12.527,41.922]]]],["V","Municipio Roma V",[[[12.514,41.893],[12.534,41.881],[12.544,41.865],[12.547,41.864],[12.55,41.867],[12.569,41.862],[12.568,41.867],[12.57,41.874],[12.588,41.868],[12.59,41.873],[12.602,41.877],[12.607,41.876],[12.615,41.892],[12.616,41.904],[12.64,41.911],[12.634,41.914],[12.635,41.921],[12.63,41.92],[12.624,41.923],[12.621,41.918],[12.618,41.92],[12.62,41.922],[12.616,41.923],[12.615,41.926],[12.602,41.923],[12.602,41.918],[12.597,41.923],[12.593,41.921],[12.6,41.915],[12.582,41.91],[12.584,41.905],[12.514,41.893]]]],["VI","Municipio Roma VI",[[[12.59,41.873],[12.586,41.857],[12.653,41.833],[12.65,41.84],[12.651,41.85],[12.66,41.841],[12.663,41.841],[12.662,41.843],[12.664,41.844],[12.654,41.852],[12.659,41.853],[12.665,41.852],[12.669,41.848],[12.676,41.852],[12.683,41.849],[12.683,41.839],[12.686,41.844],[12.688,41.839],[12.691,41.84],[12.69,41.843],[12.687,41.844],[12.686,41.846],[12.693,41.845],[12.696,41.838],[12.697,41.843],[12.702,41.843],[12.706,41.839],[12.707,41.834],[12.717,41.841],[12.718,41.838],[12.724,41.837],[12.727,41.828],[12.734,41.829],[12.743,41.831],[12.74,41.834],[12.738,41.843],[12.734,41.847],[12.727,41.85],[12.727,41.852],[12.721,41.856],[12.719,41.859],[12.715,41.859],[12.706,41.865],[12.697,41.891],[12.728,41.886],[12.737,41.893],[12.736,41.899],[12.741,41.898],[12.776,41.912],[12.784,41.906],[12.802,41.9],[12.819,41.883],[12.839,41.872],[12.842,41.868],[12.846,41.867],[12.847,41.873],[12.856,41.873],[12.843,41.879],[12.851,41.886],[12.844,41.889],[12.845,41.891],[12.843,41.893],[12.829,41.891],[12.796,41.905],[12.8,41.91],[12.807,41.909],[12.806,41.917],[12.78,41.924],[12.772,41.929],[12.769,41.926],[12.762,41.927],[12.754,41.922],[12.746,41.929],[12.736,41.933],[12.73,41.933],[12.727,41.928],[12.719,41.931],[12.717,41.93],[12.71,41.933],[12.707,41.932],[12.7,41.938],[12.692,41.933],[12.691,41.936],[12.687,41.936],[12.683,41.931],[12.675,41.933],[12.672,41.931],[12.672,41.928],[12.67,41.926],[12.661,41.929],[12.666,41.926],[12.666,41.923],[12.657,41.92],[12.644,41.923],[12.64,41.92],[12.635,41.921],[12.634,41.914],[12.64,41.911],[12.616,41.904],[12.615,41.892],[12.607,41.876],[12.602,41.877],[12.59,41.873]]]],["VII","Municipio Roma VII",[[[12.499,41.882],[12.504,41.875],[12.502,41.874],[12.502,41.869],[12.532,41.865],[12.538,41.856],[12.549,41.851],[12.549,41.847],[12.546,41.848],[12.539,41.845],[12.54,41.839],[12.546,41.84],[12.551,41.836],[12.596,41.789],[12.598,41.791],[12.594,41.793],[12.599,41.797],[12.594,41.8],[12.588,41.809],[12.593,41.812],[12.584,41.82],[12.586,41.822],[12.591,41.821],[12.605,41.808],[12.612,41.808],[12.617,41.805],[12.62,41.808],[12.623,41.805],[12.623,41.808],[12.629,41.807],[12.638,41.796],[12.643,41.798],[12.642,41.796],[12.645,41.797],[12.645,41.794],[12.653,41.792],[12.653,41.796],[12.637,41.804],[12.638,41.81],[12.626,41.821],[12.631,41.824],[12.629,41.826],[12.631,41.829],[12.652,41.816],[12.659,41.818],[12.661,41.818],[12.658,41.824],[12.647,41.825],[12.639,41.831],[12.645,41.834],[12.653,41.832],[12.653,41.833],[12.586,41.857],[12.587,41.869],[12.578,41.872],[12.57,41.874],[12.568,41.867],[12.569,41.862],[12.55,41.867],[12.547,41.864],[12.544,41.865],[12.534,41.881],[12.515,41.893],[12.519,41.889],[12.518,41.888],[12.499,41.882]]]],["VIII","Municipio Roma VIII",[[[12.461,41.854],[12.471,41.847],[12.479,41.846],[12.481,41.834],[12.479,41.828],[12.487,41.826],[12.518,41.827],[12.523,41.815],[12.536,41.803],[12.535,41.796],[12.544,41.79],[12.558,41.787],[12.562,41.782],[12.567,41.782],[12.577,41.778],[12.583,41.771],[12.588,41.772],[12.59,41.784],[12.596,41.789],[12.551,41.836],[12.546,41.84],[12.54,41.839],[12.539,41.845],[12.546,41.848],[12.549,41.847],[12.55,41.849],[12.538,41.856],[12.532,41.865],[12.483,41.873],[12.48,41.876],[12.472,41.873],[12.477,41.863],[12.462,41.859],[12.461,41.854]]]],["IX","Municipio Roma IX",[[[12.389,41.796],[12.398,41.796],[12.4,41.789],[12.409,41.782],[12.417,41.78],[12.421,41.781],[12.439,41.771],[12.437,41.768],[12.438,41.76],[12.435,41.755],[12.437,41.749],[12.431,41.74],[12.43,41.72],[12.423,41.712],[12.452,41.682],[12.467,41.688],[12.489,41.69],[12.495,41.694],[12.509,41.686],[12.525,41.696],[12.536,41.698],[12.536,41.7],[12.539,41.701],[12.551,41.711],[12.568,41.712],[12.575,41.714],[12.586,41.699],[12.6,41.69],[12.603,41.691],[12.601,41.693],[12.605,41.698],[12.603,41.701],[12.613,41.709],[12.605,41.707],[12.603,41.712],[12.599,41.716],[12.601,41.717],[12.6,41.72],[12.593,41.721],[12.59,41.727],[12.597,41.726],[12.596,41.73],[12.593,41.733],[12.596,41.733],[12.6,41.739],[12.585,41.74],[12.59,41.749],[12.583,41.753],[12.595,41.755],[12.597,41.759],[12.584,41.759],[12.588,41.772],[12.583,41.771],[12.577,41.778],[12.567,41.782],[12.562,41.782],[12.558,41.787],[12.544,41.79],[12.535,41.796],[12.536,41.803],[12.523,41.815],[12.518,41.827],[12.487,41.826],[12.479,41.828],[12.481,41.834],[12.479,41.846],[12.471,41.847],[12.464,41.844],[12.452,41.833],[12.44,41.826],[12.436,41.826],[12.429,41.833],[12.424,41.833],[12.421,41.829],[12.421,41.819],[12.416,41.801],[12.41,41.798],[12.398,41.799],[12.389,41.796]]]],["X","Municipio Roma X",[[[12.234,41.74],[12.245,41.736],[12.246,41.738],[12.242,41.738],[12.241,41.739],[12.252,41.737],[12.246,41.737],[12.246,41.736],[12.254,41.737],[12.316,41.714],[12.371,41.686],[12.416,41.656],[12.451,41.682],[12.423,41.712],[12.43,41.72],[12.431,41.74],[12.437,41.749],[12.435,41.755],[12.438,41.76],[12.437,41.768],[12.439,41.771],[12.421,41.781],[12.417,41.78],[12.409,41.782],[12.4,41.789],[12.399,41.795],[12.396,41.796],[12.386,41.796],[12.366,41.803],[12.353,41.803],[12.344,41.806],[12.341,41.798],[12.338,41.796],[12.306,41.797],[12.298,41.79],[12.286,41.789],[12.28,41.782],[12.279,41.765],[12.286,41.756],[12.252,41.744],[12.234,41.74]]]],["XI","Municipio Roma XI",[[[12.283,41.837],[12.307,41.812],[12.307,41.809],[12.317,41.798],[12.339,41.796],[12.344,41.806],[12.353,41.803],[12.366,41.803],[12.386,41.796],[12.398,41.799],[12.41,41.798],[12.416,41.801],[12.422,41.831],[12.428,41.833],[12.438,41.826],[12.449,41.831],[12.464,41.844],[12.471,41.847],[12.461,41.853],[12.462,41.859],[12.473,41.861],[12.477,41.864],[12.472,41.873],[12.464,41.872],[12.461,41.87],[12.462,41.866],[12.441,41.853],[12.435,41.852],[12.435,41.858],[12.423,41.866],[12.421,41.862],[12.411,41.866],[12.402,41.859],[12.363,41.849],[12.356,41.844],[12.345,41.847],[12.339,41.843],[12.334,41.843],[12.332,41.847],[12.324,41.847],[12.321,41.852],[12.317,41.853],[12.298,41.847],[12.283,41.837]]]],["XII","Municipio Roma XII",[[[12.237,41.885],[12.239,41.881],[12.251,41.875],[12.262,41.864],[12.265,41.853],[12.283,41.837],[12.298,41.847],[12.317,41.853],[12.321,41.852],[12.324,41.847],[12.332,41.847],[12.334,41.843],[12.339,41.843],[12.345,41.847],[12.356,41.844],[12.363,41.849],[12.402,41.859],[12.411,41.866],[12.421,41.862],[12.423,41.866],[12.435,41.858],[12.435,41.852],[12.441,41.853],[12.462,41.866],[12.462,41.871],[12.472,41.873],[12.47,41.879],[12.475,41.883],[12.464,41.883],[12.461,41.884],[12.461,41.889],[12.457,41.887],[12.43,41.891],[12.422,41.889],[12.409,41.889],[12.395,41.884],[12.386,41.886],[12.378,41.883],[12.368,41.888],[12.357,41.882],[12.348,41.882],[12.303,41.889],[12.29,41.895],[12.278,41.898],[12.262,41.908],[12.256,41.896],[12.248,41.891],[12.241,41.889],[12.237,41.885]]]],["XIII","Municipio Roma XIII",[[[12.262,41.908],[12.278,41.898],[12.29,41.895],[12.303,41.889],[12.348,41.882],[12.357,41.882],[12.369,41.888],[12.378,41.883],[12.386,41.886],[12.396,41.884],[12.409,41.889],[12.422,41.889],[12.429,41.891],[12.457,41.887],[12.461,41.889],[12.457,41.9],[12.445,41.901],[12.436,41.907],[12.433,41.905],[12.425,41.905],[12.423,41.916],[12.419,41.913],[12.416,41.907],[12.41,41.904],[12.405,41.909],[12.41,41.914],[12.408,41.916],[12.41,41.92],[12.391,41.918],[12.39,41.929],[12.371,41.929],[12.363,41.925],[12.357,41.929],[12.347,41.928],[12.34,41.934],[12.318,41.936],[12.317,41.946],[12.313,41.952],[12.314,41.963],[12.308,41.962],[12.307,41.964],[12.301,41.961],[12.297,41.948],[12.293,41.942],[12.272,41.926],[12.262,41.908]]]],["XIV","Municipio Roma XIV",[[[12.243,42.017],[12.244,42.009],[12.243,41.999],[12.252,41.979],[12.249,41.973],[12.255,41.973],[12.264,41.976],[12.264,41.971],[12.269,41.967],[12.283,41.969],[12.289,41.964],[12.294,41.966],[12.297,41.964],[12.307,41.964],[12.308,41.962],[12.314,41.963],[12.313,41.952],[12.317,41.946],[12.318,41.936],[12.34,41.934],[12.347,41.928],[12.357,41.929],[12.363,41.925],[12.371,41.929],[12.39,41.929],[12.391,41.918],[12.41,41.92],[12.408,41.916],[12.41,41.914],[12.405,41.909],[12.41,41.904],[12.416,41.907],[12.419,41.913],[12.423,41.916],[12.425,41.905],[12.433,41.905],[12.436,41.907],[12.442,41.903],[12.45,41.915],[12.451,41.918],[12.449,41.918],[12.45,41.919],[12.447,41.927],[12.44,41.934],[12.443,41.935],[12.442,41.941],[12.437,41.947],[12.439,41.951],[12.448,41.958],[12.421,41.974],[12.408,41.97],[12.408,41.981],[12.402,41.987],[12.391,41.993],[12.389,41.997],[12.383,41.998],[12.377,42.008],[12.369,42.01],[12.361,42.017],[12.352,42.019],[12.345,42.023],[12.343,42.03],[12.338,42.035],[12.33,42.037],[12.311,42.037],[12.3,42.031],[12.294,42.031],[12.263,42.039],[12.261,42.026],[12.264,42.018],[12.243,42.017]]]],["XV","Municipio Roma XV",[[[12.26,42.053],[12.263,42.039],[12.281,42.033],[12.3,42.031],[12.31,42.036],[12.322,42.038],[12.338,42.035],[12.343,42.03],[12.345,42.023],[12.352,42.019],[12.361,42.017],[12.369,42.01],[12.377,42.008],[12.383,41.998],[12.389,41.997],[12.391,41.993],[12.402,41.987],[12.408,41.981],[12.408,41.97],[12.421,41.974],[12.448,41.958],[12.439,41.951],[12.437,41.947],[12.442,41.941],[12.444,41.932],[12.453,41.933],[12.458,41.926],[12.466,41.935],[12.477,41.937],[12.485,41.933],[12.487,41.935],[12.487,41.941],[12.502,41.944],[12.502,41.947],[12.491,41.954],[12.489,41.958],[12.49,41.96],[12.501,41.96],[12.505,41.964],[12.495,41.968],[12.506,41.98],[12.496,41.992],[12.498,41.995],[12.512,41.994],[12.516,41.998],[12.514,42.002],[12.505,42.007],[12.515,42.011],[12.519,42.016],[12.521,42.023],[12.512,42.032],[12.522,42.031],[12.517,42.041],[12.534,42.046],[12.54,42.05],[12.545,42.045],[12.549,42.044],[12.557,42.05],[12.555,42.053],[12.54,42.056],[12.545,42.071],[12.548,42.073],[12.544,42.077],[12.535,42.071],[12.534,42.066],[12.526,42.072],[12.523,42.067],[12.508,42.07],[12.496,42.066],[12.495,42.053],[12.493,42.065],[12.487,42.069],[12.486,42.075],[12.484,42.077],[12.477,42.076],[12.475,42.075],[12.476,42.072],[12.483,42.063],[12.48,42.061],[12.463,42.061],[12.453,42.059],[12.457,42.052],[12.452,42.042],[12.446,42.046],[12.429,42.045],[12.428,42.052],[12.422,42.055],[12.414,42.053],[12.408,42.059],[12.404,42.059],[12.411,42.053],[12.414,42.043],[12.419,42.038],[12.425,42.037],[12.424,42.035],[12.429,42.03],[12.428,42.025],[12.424,42.026],[12.423,42.031],[12.406,42.033],[12.404,42.036],[12.392,42.04],[12.391,42.045],[12.382,42.056],[12.373,42.055],[12.373,42.08],[12.381,42.081],[12.385,42.083],[12.385,42.085],[12.391,42.086],[12.393,42.091],[12.391,42.095],[12.376,42.101],[12.371,42.1],[12.368,42.097],[12.363,42.099],[12.359,42.098],[12.357,42.101],[12.344,42.104],[12.341,42.101],[12.34,42.095],[12.334,42.093],[12.328,42.088],[12.321,42.09],[12.321,42.088],[12.317,42.086],[12.322,42.075],[12.315,42.07],[12.311,42.062],[12.308,42.059],[12.294,42.06],[12.297,42.054],[12.276,42.062],[12.261,42.06],[12.263,42.056],[12.26,42.053]],[[12.28,42.119],[12.281,42.112],[12.285,42.11],[12.29,42.115],[12.293,42.111],[12.302,42.113],[12.303,42.107],[12.307,42.104],[12.317,42.115],[12.335,42.113],[12.338,42.125],[12.328,42.126],[12.326,42.129],[12.321,42.13],[12.321,42.135],[12.319,42.137],[12.317,42.136],[12.307,42.141],[12.301,42.135],[12.3,42.137],[12.296,42.135],[12.293,42.138],[12.285,42.136],[12.284,42.124],[12.28,42.119]]]]];
 const NOMI={I:'Centro Storico',II:'Parioli, Nomentano',III:'Montesacro',IV:'Tiburtino',V:'Prenestino, Centocelle',VI:'Torri',VII:'Appio, Tuscolano',VIII:'Ostiense, Garbatella',IX:'EUR',X:'Ostia, Acilia',XI:'Portuense, Magliana',XII:'Monteverde',XIII:'Aurelio',XIV:'Monte Mario',XV:'Cassia, Flaminia'};
 const CLASSI=[[1,'#e6e6e6','residue (< 1 mm)'],[5,'#9ccbee','deboli (1–5 mm)'],[20,'#3d8bd6','moderate (5–20 mm)'],[40,'#123f8c','forti (20–40 mm)'],[1e9,'#6a1b9a','molto forti (> 40 mm)']];
-const VENTO_MAPPA=[[10,'#d9f0e5','0–10 km/h'],[20,'#8bd3b2','10–20 km/h'],[30,'#f5e33b','20–30 km/h'],[40,'#f5a623','30–40 km/h'],[60,'#e8541e','40–60 km/h'],[1e9,'#7b1fa2','≥ 60 km/h']];
-const VENTO=VENTO_MAPPA;
+// Scala Beaufort (km/h): [limite superiore escluso, colore, nome]
+const BFT=[[1,'#ffffff','Calma'],[6,'#d6eefa','Bava di vento'],[12,'#a9dcf2','Brezza leggera'],[20,'#83cdd0','Brezza tesa'],[29,'#9fd98a','Vento moderato'],[39,'#d3ea5c','Vento teso'],[50,'#f7e03c','Vento fresco'],[62,'#f9b938','Vento forte'],[75,'#f38a2c','Burrasca moderata'],[89,'#e3542a','Burrasca forte'],[103,'#c0262d','Tempesta'],[118,'#94204f','Tempesta violenta'],[Infinity,'#5b1a8a','Uragano']];
+// Scala Douglas (stato del mare): [grado, Hs min, Hs max, nome, colore]
+const DOUGLAS=[[0,0,0,'Calmo','#ffffff'],[1,0,.1,'Quasi calmo','#f1f8fc'],[2,.1,.5,'Poco mosso','#d9eef8'],[3,.5,1.25,'Mosso','#b5dcf0'],[4,1.25,2.5,'Molto mosso','#86c3e5'],[5,2.5,4,'Agitato','#ffe49a'],[6,4,6,'Molto agitato','#ffbd73'],[7,6,9,'Grosso','#f58d5c'],[8,9,14,'Molto grosso','#dc5650'],[9,14,99,'Tempestoso','#a8336f']];
 const T={pioggiaMin:1,K:30,TT:48,cape:300,quotaWW:0.5,forteCape:1000,mfCape:2500,mfTT:52};
 const MODELLI=[['italia_meteo_arpae_icon_2i','ICON-2I','#d62020'],['icon_eu','ICON-EU','#123f8c']];
 const GRIGLIA={italia_meteo_arpae_icon_2i:[0.02,0.025],icon_eu:[0.05,0.0625]};
@@ -157,13 +168,18 @@ const GRIGLIA={italia_meteo_arpae_icon_2i:[0.02,0.025],icon_eu:[0.05,0.0625]};
 const $=id=>document.getElementById(id);
 const API='https://api.open-meteo.com/v1/forecast';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const NB=24,HRS=['01','04','07','10','13','16','19','22'],GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const NB=24,GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const med=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):NaN};
 const perc=(a,q)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const i=(a.length-1)*q,l=Math.floor(i);return a[l]+(a[Math.ceil(i)]-a[l])*(i-l)};
 const giorno=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d).replace('.',','):'–';
 const classe=(L,v)=>L.find(c=>v<c[0])||L.at(-1);
+const addH=(d,o)=>new Date(d.getTime()+o*3600000);
+const hh=d=>String(d.getHours()).padStart(2,'0');
+const keyOf=d=>iso(d)+'T'+hh(d)+':00';
+const PUNTI16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const dir16=deg=>Number.isFinite(deg)?PUNTI16[Math.round(((deg%360)+360)%360/22.5)%16]:'–';
 
 function hashFnv(str){
   let h=0x811c9dc5;
@@ -175,6 +191,7 @@ function timeMap(h){
   (h?.time||[]).forEach((t,i)=>m.set(t.slice(0,16),i));
   return m;
 }
+// blocchi fissi per giorno locale (usati dal preannuncio)
 function slotKey(dayOffset,k){
   const d=giorno(dayOffset);
   const startH=(1+3*k)%24;
@@ -182,11 +199,34 @@ function slotKey(dayOffset,k){
   if(startH===22)dt.setDate(dt.getDate()+1);
   return iso(dt)+'T'+String(dt.getHours()).padStart(2,'0')+':00';
 }
+const chiaviGiorno=d=>Array.from({length:8},(_,k)=>slotKey(d,k));
+// blocchi da 3 ore a partire dall'istante iniziale del run
+const chiaviT0=t0=>Array.from({length:NB},(_,k)=>keyOf(addH(t0,3*k)));
+
+// ---------- giorno / notte (posizione del sole su Roma) ----------
+function elevazioneSole(date,lat=41.89,lon=12.49){
+  const rad=Math.PI/180,d=(date.getTime()-946728000000)/86400000;
+  const g=(357.529+0.98560028*d)*rad,q=280.459+0.98564736*d,Lm=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad,e=(23.439-0.00000036*d)*rad;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(Lm),Math.cos(Lm)),dec=Math.asin(Math.sin(e)*Math.sin(Lm));
+  const gmst=((18.697374558+24.06570982441908*d)%24+24)%24,ha=(gmst*15+lon)*rad-ra;
+  return Math.asin(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(ha))/rad;
+}
+const notte=t=>{if(!t)return false;const d=new Date(t.replace(' ','T'));return Number.isFinite(d.getTime())&&elevazioneSole(d)<-0.833};
 
 // ---------- geometria municipi ----------
 function dentro(poly,x,y){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 const inMun=(m,x,y)=>m[2].some(r=>dentro(r,x,y));
 function centroide(m){const r=m[2][0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return[y/r.length,x/r.length]}
+function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+// punto interno più lontano dai confini: ancora per l'etichetta in mappa
+function poloInterno(m){
+  const r0=m[2][0],xs=r0.map(p=>p[0]),ys=r0.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.cos(41.9*Math.PI/180);
+  const segs=[];m[2].forEach(r=>{for(let i=0;i<r.length;i++)segs.push([r[i],r[(i+1)%r.length]])});
+  let best=null,bd=-1;
+  for(let a=0;a<=36;a++)for(let b=0;b<=36;b++){const x=x0+(x1-x0)*a/36,y=y0+(y1-y0)*b/36;if(!dentro(r0,x,y))continue;let dm=Infinity;for(const[[ax,ay],[bx,by]]of segs)dm=Math.min(dm,distSeg(x*k,y,ax*k,ay,bx*k,by));if(dm>bd){bd=dm;best=[y,x]}}
+  return best||centroide(m);
+}
+const ANCORE=MUNICIPI.map(poloInterno);
 function campiona(model){
   const[dla,dlo]=GRIGLIA[model],P=[],A=[];
   MUNICIPI.forEach((m,i)=>{const xs=m[2].flat().map(p=>p[0]),ys=m[2].flat().map(p=>p[1]);let n=0;
@@ -209,7 +249,8 @@ async function prendi(u,signal){
   return j;
 }
 async function scarica(model,vars,P,unici=true){
-  const start=iso(giorno(0)),end=iso(giorno(3));
+  // dal giorno prima: il run di partenza può essere di ieri sera
+  const start=iso(giorno(-1)),end=iso(giorno(3));
   const u=`${API}?latitude=${P.map(p=>p[0]).join(',')}&longitude=${P.map(p=>p[1]).join(',')}&hourly=${vars}&models=${model}&timezone=Europe/Rome&start_date=${start}&end_date=${end}&cell_selection=nearest`;
   const j=await prendi(u);
   const L=Array.isArray(j)?j:[j],vis=new Set();
@@ -224,79 +265,52 @@ async function scaricaMappa(model,P){
   return L.map(x=>{const h=x.hourly;if(h)h._tm=timeMap(h);return h});
 }
 
-// ---------- scala beaufort ufficiale (barbe SVG) ----------
-function beaufortKnots(kmh){if(!Number.isFinite(kmh)||kmh<0)return 0;return kmh/1.852}
-function beaufortForce(kmh){
-  const kt=beaufortKnots(kmh);
-  if(kt<1)return 0;if(kt<4)return 1;if(kt<7)return 2;if(kt<11)return 3;if(kt<17)return 4;
-  if(kt<22)return 5;if(kt<28)return 6;if(kt<34)return 7;if(kt<41)return 8;if(kt<48)return 9;
-  if(kt<56)return 10;if(kt<64)return 11;return 12;
+// ---------- scala Beaufort 0–12: colore e simbolo ----------
+function beaufortForce(kmh){if(!Number.isFinite(kmh)||kmh<0)return -1;return BFT.findIndex(b=>kmh<b[0])}
+const coloreBft=kmh=>{const f=beaufortForce(kmh);return f<0?'#eeeeee':BFT[f][1]};
+const nomeBft=f=>f<0?'–':BFT[f][2];
+const rangeBft=f=>f===0?'< 1 km/h':f===12?'≥ 118 km/h':`${BFT[f-1][0]}–${BFT[f][0]-1} km/h`;
+// Simbolo Beaufort: asta verso la provenienza, una barba intera = 2 gradi, mezza barba = 1 grado; grado 0 = doppio cerchio
+function barbaParti(kmh){
+  const f=beaufortForce(kmh);if(f<0)return'';
+  if(f===0)return`<circle cx="0" cy="0" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="0" cy="0" r="1.6" fill="currentColor"/>`;
+  let p=`<circle cx="0" cy="0" r="2.2" fill="currentColor"/><line x1="0" y1="0" x2="0" y2="-20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`;
+  const full=Math.floor(f/2),half=f%2;let y=-20;
+  for(let i=0;i<full;i++){p+=`<line x1="0" y1="${y}" x2="8.5" y2="${y-3.5}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`;y+=3.4}
+  if(half){const yy=full?y:y+3.4;p+=`<line x1="0" y1="${yy}" x2="4.6" y2="${yy-1.9}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`}
+  return p;
 }
-// Disegna il simbolo ufficiale WMO/Beaufort: asta orientata verso la provenienza (deg), barbe a destra dell'asta.
-function simboloBeaufortSvg(kmh,deg,size=26){
+function simboloBeaufortSvg(kmh,deg,size=26,tipo='Vento'){
   if(!Number.isFinite(kmh))return'';
-  const f=beaufortForce(kmh);
-  const rot=Number.isFinite(deg)?deg:0;
-  let rem=f,parts='';
-  if(f===0){
-    parts=`<circle cx="0" cy="0" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="0" cy="0" r="1.6" fill="currentColor"/>`;
-  }else{
-    parts=`<circle cx="0" cy="0" r="2.2" fill="currentColor"/><line x1="0" y1="0" x2="0" y2="-20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`;
-    let y=-20;
-    while(rem>=5&&y>-10){
-      parts+=`<polygon points="0,${y} 9,${y+3.5} 0,${y+7}" fill="currentColor"/>`;
-      y+=8;rem-=5;
-    }
-    while(rem>=2){
-      parts+=`<line x1="0" y1="${y}" x2="8.5" y2="${y-3}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`;
-      y+=4;rem-=2;
-    }
-    if(rem===1){
-      const yBarb=Math.min(y,-5);
-      parts+=`<line x1="0" y1="${yBarb}" x2="4.8" y2="${yBarb-1.7}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`;
-    }
-  }
-  const title=`Raffiche · Beaufort ${f} · ${fmt(kmh,0)} km/h · provenienza ${Number.isFinite(deg)?Math.round(deg)+'°':'–'}`;
-  return `<span class="beaufort-barb" title="${esc(title)}"><svg width="${size}" height="${size}" viewBox="-22 -22 44 44" aria-label="${esc(title)}"><g transform="rotate(${rot})">${parts}</g></svg></span>`;
+  const f=beaufortForce(kmh),rot=Number.isFinite(deg)?deg:0;
+  const title=`${tipo} · Beaufort ${f} (${nomeBft(f)}) · ${fmt(kmh,0)} km/h · provenienza ${Number.isFinite(deg)?dir16(deg)+' '+Math.round(deg)+'°':'–'}`;
+  return `<span class="beaufort-barb" title="${esc(title)}"><svg width="${size}" height="${size}" viewBox="-22 -22 44 44" aria-label="${esc(title)}"><g transform="rotate(${rot})">${barbaParti(kmh)}</g></svg></span>`;
+}
+function legendaBft(){
+  return `<div class="bft-leg">`+BFT.map((b,f)=>{const v=f===0?0:BFT[f-1][0];return`<span><i class="sw" style="background:${b[1]}"></i>${simboloBeaufortSvg(v,0,20,'Esempio')}<b>${f}</b><em class="t" style="font-style:normal">${b[2]} <small>${rangeBft(f)}</small></em></span>`}).join('')+`</div>`;
 }
 
-// ---------- blocchi da 3 ore su 72 ore (3 giorni completi) ----------
-function idxAt(h,dayOffset,k,offsetHours=0){
-  const key=slotKey(dayOffset,k);
-  let i=h?._tm?.get(key);
-  if(i==null&&h?.time){i=h.time.findIndex(t=>t.slice(0,16)===key);if(i<0)i=undefined}
-  if(i==null)return undefined;
-  return i+offsetHours;
-}
-const somma=(arr,idx)=>{let s=0,n=0;for(let o=0;o<3;o++){const v=arr?.[idx+o];if(v!=null){s+=v;n++}}return n?s:NaN};
-const massimo=(arr,idx)=>{let m=-Infinity;for(let o=0;o<3;o++){const v=arr?.[idx+o];if(v!=null&&v>m)m=v}return m>-Infinity?m:NaN};
-const media=(arr,idx)=>{let s=0,n=0;for(let o=0;o<3;o++){const v=arr?.[idx+o];if(v!=null){s+=v;n++}}return n?s/n:NaN};
+// ---------- blocchi da 3 ore ----------
+const somma=(arr,idx)=>{let s=0,n=0;for(let o=1;o<=3;o++){const v=arr?.[idx+o];if(v!=null){s+=v;n++}}return n?s:NaN};
+const massimo=(arr,idx)=>{let m=-Infinity;for(let o=1;o<=3;o++){const v=arr?.[idx+o];if(v!=null&&v>m)m=v}return m>-Infinity?m:NaN};
+const media=(arr,idx)=>{let s=0,n=0;for(let o=1;o<=3;o++){const v=arr?.[idx+o];if(v!=null){s+=v;n++}}return n?s/n:NaN};
 const stat=v=>({med:med(v),lo:perc(v,.1),hi:perc(v,.9)});
-function blocchi(celle,fn){
-  const out=[];
-  for(let d=0;d<3;d++)for(let k=0;k<8;k++){
-    const vals=celle.map(h=>{const idx=idxAt(h,d,k,0);return idx==null?NaN:fn(h,idx)});
-    out.push({...stat(vals),d,k,key:slotKey(d,k)});
-  }
-  return out;
+function blocchi(celle,fn,keys){
+  return keys.map(key=>{const vals=celle.map(h=>{const idx=h?._tm?.get(key);return idx==null?NaN:fn(h,idx)});return{...stat(vals),key}});
 }
-function direzione(celle,d,k){
+function direzione(celle,key){
   let u=0,v=0;
   for(const h of celle){
-    const idx=idxAt(h,d,k,1);
-    if(idx==null)continue;
-    const dir=h.wind_direction_10m?.[idx],sp=h.wind_speed_10m?.[idx]??1;
-    if(dir==null)continue;
-    u+=sp*Math.sin(dir*Math.PI/180);v+=sp*Math.cos(dir*Math.PI/180);
+    const b=h?._tm?.get(key);if(b==null)continue;
+    for(let o=1;o<=3;o++){const dir=h.wind_direction_10m?.[b+o],sp=h.wind_speed_10m?.[b+o]??1;if(dir==null)continue;u+=sp*Math.sin(dir*Math.PI/180);v+=sp*Math.cos(dir*Math.PI/180)}
   }
   return(u||v)?(Math.atan2(u,v)*180/Math.PI+360)%360:NaN;
 }
-function indici(celle){
-  const out=[];
-  for(let d=0;d<3;d++)for(let k=0;k<8;k++){
+function indici(celle,keys){
+  return keys.map(key=>{
     const K=[],TT=[],C=[];let ww=0;
     for(const h of celle){
-      const base=idxAt(h,d,k,0);if(base==null)continue;
+      const base=h?._tm?.get(key);if(base==null)continue;
       let km=-99,tm=-99,cm=0,w=0;
       for(let o=0;o<4;o++){
         const i=base+o;
@@ -306,26 +320,38 @@ function indici(celle){
       }
       if(km>-99){K.push(km);TT.push(tm);C.push(cm)}if(w>=95)ww++;
     }
-    out.push({K:med(K),TT:med(TT),cape:med(C),ww:celle.length?ww/celle.length:0});
-  }
-  return out;
+    return{K:med(K),TT:med(TT),cape:med(C),ww:celle.length?ww/celle.length:0};
+  });
 }
 function saette(p,x){
-  if(!(p.med>=T.pioggiaMin)||!x)return 0;
+  if(!(p?.med>=T.pioggiaMin)||!x)return 0;
   if(!((x.K>=T.K&&x.TT>=T.TT&&x.cape>=T.cape)||x.ww>=T.quotaWW))return 0;
   return(x.TT>=T.mfTT&&x.cape>=T.mfCape)?3:x.cape>=T.forteCape?2:1;
 }
 
-// ---------- grafici ----------
-function telaio(svg,ymin,ymax,unita,step){
-  const W=svg.clientWidth||900,H=+svg.getAttribute('height'),m={l:54,r:14,t:22,b:58},w=W-m.l-m.r,h=H-m.t-m.b;
-  const y=v=>m.t+h-(v-ymin)/(ymax-ymin)*h,bw=w/NB,xc=k=>m.l+bw*(k+.5),xb=k=>m.l+bw*k;let s='';
-  for(let v=Math.ceil(ymin/step)*step;v<=ymax+1e-9;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5e5"/><text x="${m.l-7}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#555">${Math.round(v*10)/10}</text>`;
+// ---------- grafici: asse dei tempi di 72 h dall'istante iniziale del run ----------
+const numAsse=v=>String(+v.toFixed(2)).replace('.',',');
+function telaio(svg,ymin,ymax,unita,step,t0,opt={}){
+  const strip=opt.strip||0,W=svg.clientWidth||900,H=+svg.getAttribute('height'),m={l:54,r:46,t:22,b:58+strip},w=W-m.l-m.r,h=H-m.t-m.b;
+  const y=v=>m.t+h-(v-ymin)/(ymax-ymin)*h,xh=o=>m.l+w*o/72,bw=w/NB,xc=k=>xh(3*k+1.5),xb=k=>xh(3*k);let s='';
+  if(!opt.noGrid)for(let v=Math.ceil(ymin/step-1e-9)*step;v<=ymax+1e-9;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5e5"/><text x="${m.l-7}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#555">${numAsse(v)}</text>`;
   s+=`<text transform="translate(14 ${m.t+h/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#555">${unita}</text>`;
-  for(let k=0;k<NB&&bw>24;k++)s+=`<text x="${xc(k)}" y="${m.t+h+15}" text-anchor="middle" font-size="${bw>40?11:9}" fill="#555">${HRS[k%8]}–${HRS[(k+1)%8]}</text>`;
-  for(let g=0;g<3;g++){const d=giorno(g);s+=`<text x="${xb(8*g+4)}" y="${m.t+h+40}" text-anchor="middle" font-size="14" font-weight="800" fill="#222">${GG[d.getDay()].toUpperCase()} ${d.getDate()}</text>`;
-    if(g)s+=`<line x1="${xb(8*g)}" x2="${xb(8*g)}" y1="${m.t}" y2="${m.t+h}" stroke="#999" stroke-dasharray="4 4"/>`}
-  return{W,H,m,w,h,y,bw,xc,xb,s};
+  const yl=m.t+h+strip;
+  if(opt.blocchi!==false){
+    for(let k=0;k<NB&&bw>16;k++){const a=addH(t0,3*k),b=addH(t0,3*k+3);s+=`<text x="${xc(k)}" y="${yl+15}" text-anchor="middle" font-size="${bw>40?11:9}" fill="#555">${bw>30?hh(a)+'–'+hh(b):hh(a)}</text>`}
+  }else{
+    const pas=w/12>30?6:12;
+    for(let o=0;o<=72;o+=pas)s+=`<text x="${xh(o)}" y="${yl+15}" text-anchor="middle" font-size="11" fill="#555">${hh(addH(t0,o))}</text>`;
+  }
+  const tagli=[0];for(let o=1;o<72;o++)if(addH(t0,o).getHours()===0)tagli.push(o);tagli.push(72);
+  for(let j=0;j<tagli.length-1;j++){
+    const a=tagli[j],b=tagli[j+1],px=xh(b)-xh(a),d=addH(t0,a);
+    if(j)s+=`<line x1="${xh(a)}" x2="${xh(a)}" y1="${m.t}" y2="${m.t+h+strip}" stroke="#999" stroke-dasharray="4 4"/>`;
+    if(px<44)continue;
+    const nm=GG[d.getDay()],lab=px>125?`${nm.toUpperCase()} ${d.getDate()}`:`${nm.slice(0,3).toUpperCase()} ${d.getDate()}`;
+    s+=`<text x="${(xh(a)+xh(b))/2}" y="${yl+40}" text-anchor="middle" font-size="${px>90?14:12}" font-weight="800" fill="#222">${lab}</text>`;
+  }
+  return{W,H,m,w,h,y,bw,xc,xb,xh,s};
 }
 const passo=r=>r>150?50:r>60?20:r>30?10:r>12?5:r>5?2:1;
 
@@ -333,6 +359,8 @@ const nomeMod=id=>MODELLI.find(m=>m[0]===id)?.[1]||id;
 const RUN_META={italia_meteo_arpae_icon_2i:'italia_meteo_arpae_icon_2i',icon_eu:'dwd_icon_eu'};
 function formatRun(ts){if(!Number.isFinite(ts))return null;const d=new Date(ts*1000);return `${d.toISOString().slice(0,10)} ${String(d.getUTCHours()).padStart(2,'0')}Z`}
 const S={mod:$('modello').value,dati:{},sel:{tipo:'mun',i:0},punto:null,runLabel:{},runTs:{},preTxt:''};
+// istante iniziale del run (ora locale); se i metadati mancano, l'ora corrente
+function t0Mod(m){const ts=S.runTs[m];const d=Number.isFinite(ts)?new Date(ts*1000):new Date();d.setMinutes(0,0,0);return d}
 
 async function aggiornaRun(m=S.mod){
   const slug=RUN_META[m];
@@ -358,66 +386,79 @@ function celleSel(m){
   const D=S.dati[m];if(!D)return[];return D.cel.filter((_,k)=>D.A[k]===S.sel.i);
 }
 function calcola(){
-  const m=S.mod,cel=celleSel(m),eu=celleSel('icon_eu');
+  const m=S.mod,cel=celleSel(m),eu=celleSel('icon_eu'),t0=t0Mod(m),keys=chiaviT0(t0);
+  const ore=Array.from({length:73},(_,o)=>keyOf(addH(t0,o)));
   return{
-    n:cel.length,hasEu:eu.length>0,
-    pioggia:blocchi(cel,(h,idx)=>somma(h.precipitation,idx)),
-    temp:blocchi(cel,(h,idx)=>media(h.temperature_2m,idx)),
-    raff:blocchi(cel,(h,idx)=>massimo(h.wind_gusts_10m,idx)),
-    dir:Array.from({length:NB},(_,k)=>direzione(cel,Math.floor(k/8),k%8)),
-    indici:eu.length?indici(eu):Array.from({length:NB},()=>({K:NaN,TT:NaN,cape:NaN,ww:0}))
+    n:cel.length,hasEu:eu.length>0,t0,
+    pioggia:blocchi(cel,(h,idx)=>somma(h.precipitation,idx),keys),
+    temp:ore.map(k=>({...stat(cel.map(h=>{const i=h?._tm?.get(k);return i==null?NaN:(h.temperature_2m?.[i]??NaN)})),key:k})),
+    raff:blocchi(cel,(h,idx)=>massimo(h.wind_gusts_10m,idx),keys),
+    medio:blocchi(cel,(h,idx)=>media(h.wind_speed_10m,idx),keys),
+    dir:keys.map(k=>direzione(cel,k)),
+    indici:eu.length?indici(eu,keys):keys.map(()=>({K:NaN,TT:NaN,cape:NaN,ww:0}))
   };
 }
 function gPioggia(R){
   const svg=$('g-pioggia'),P=R.pioggia,X=R.indici;
-  const top=Math.max(10,...P.map(b=>Math.max(b.hi||0,b.med||0)))*1.2,f=telaio(svg,0,top,'mm ogni 3 ore',passo(top));let s=f.s;
-  P.forEach((b,k)=>{const v=b.med||0;s+=`<rect x="${f.xc(k)-f.bw*.4}" y="${f.y(v)}" width="${f.bw*.8}" height="${f.y(0)-f.y(v)}" fill="${classe(CLASSI,v)[1]}"><title>${b.key}: med ${fmt(v)} mm</title></rect>`;
+  const top=Math.max(10,...P.map(b=>Math.max(b.hi||0,b.med||0)))*1.2,f=telaio(svg,0,top,'mm ogni 3 ore',passo(top),R.t0);let s=f.s;
+  P.forEach((b,k)=>{const v=b.med||0;s+=`<rect x="${f.xc(k)-f.bw*.4}" y="${f.y(v)}" width="${f.bw*.8}" height="${f.y(0)-f.y(v)}" fill="${classe(CLASSI,v)[1]}"><title>${oraTesto(b.key)} (+3 h): mediana ${fmt(v)} mm</title></rect>`;
     if(R.n>1&&Number.isFinite(b.lo)&&Number.isFinite(b.hi))s+=`<line x1="${f.xc(k)}" x2="${f.xc(k)}" y1="${f.y(b.lo)}" y2="${f.y(b.hi)}" stroke="#555" stroke-width="1.6"/>`;
     const n=saette(b,X[k]);if(n)s+=`<text x="${f.xc(k)}" y="${f.y(Math.max(b.hi||0,v))-6}" text-anchor="middle" font-size="${f.bw>34?17:12}" fill="#f2b400" stroke="#7a5a00" stroke-width=".5">${'⚡'.repeat(n)}</text>`});
   svg.innerHTML=s+`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="#222"/>`;
 }
 function gTemp(R){
   const svg=$('g-temp'),B=R.temp;if(!B.some(b=>Number.isFinite(b.med))){svg.innerHTML='';return}
-  const lo=Math.min(...B.map(b=>b.lo).filter(Number.isFinite)),hi=Math.max(...B.map(b=>b.hi).filter(Number.isFinite));
-  const a=Math.floor(lo-1),z=Math.ceil(hi+1),f=telaio(svg,a,z,'°C',passo(z-a));
-  const stops=[[-10,'#312782'],[0,'#386fbe'],[10,'#7ebeda'],[20,'#aacf78'],[30,'#f6be37'],[40,'#dc4b2a'],[45,'#78142d']];
-  const gradStops=stops.map(([t,col])=>{
-    const pct=Math.max(0,Math.min(100,(1-(t-a)/(z-a))*100));
-    return `<stop offset="${pct.toFixed(1)}%" stop-color="${col}"/>`;
-  }).join('');
-  let s=`<defs><linearGradient id="temp-grad-y" x1="0" y1="${f.m.t}" x2="0" y2="${f.m.t+f.h}" gradientUnits="userSpaceOnUse">${gradStops}</linearGradient></defs>`+f.s;
-  if(R.n>1)s+=`<polygon fill="url(#temp-grad-y)" fill-opacity=".22" points="${B.map((b,k)=>f.xc(k)+','+f.y(b.hi)).join(' ')} ${B.map((b,k)=>f.xc(k)+','+f.y(b.lo)).reverse().join(' ')}"/>`;
-  const pts=B.map((b,k)=>Number.isFinite(b.med)?`${f.xc(k)},${f.y(b.med)}`:null).filter(Boolean).join(' ');
-  if(pts)s+=`<polyline fill="none" stroke="url(#temp-grad-y)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
-  B.forEach((b,k)=>{
-    if(!Number.isFinite(b.med))return;
-    const col=coloreTemperatura(b.med);
-    s+=`<circle cx="${f.xc(k)}" cy="${f.y(b.med)}" r="3.5" fill="${col}" stroke="#fff" stroke-width="1.2"><title>${b.key}: ${fmt(b.med,1)} °C</title></circle>`;
-    if(k%2===0&&f.bw>22)s+=`<text x="${f.xc(k)}" y="${f.y(b.med)-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#222">${Math.round(b.med)}°</text>`;
-  });
+  const lo=Math.min(...B.map(b=>Number.isFinite(b.lo)?b.lo:b.med).filter(Number.isFinite)),hi=Math.max(...B.map(b=>Number.isFinite(b.hi)?b.hi:b.med).filter(Number.isFinite));
+  const a=Math.floor(lo-1),z=Math.ceil(hi+1),f=telaio(svg,a,z,'°C',passo(z-a),R.t0,{blocchi:false});
+  // gradiente verticale corretto per la fascia tra le zone
+  let defs=`<linearGradient id="tg-band" x1="0" y1="${f.y(z)}" x2="0" y2="${f.y(a)}" gradientUnits="userSpaceOnUse">`;
+  for(let i=0;i<=20;i++)defs+=`<stop offset="${i*5}%" stop-color="${coloreTemperatura(z-(z-a)*i/20)}"/>`;
+  defs+='</linearGradient>';
+  let segs='';
+  const P=B.map((b,o)=>Number.isFinite(b.med)?{x:f.xh(o),y:f.y(b.med),v:b.med,o,key:b.key}:null);
+  for(let o=0;o<72;o++){const p=P[o],q=P[o+1];if(!p||!q)continue;
+    defs+=`<linearGradient id="tg${o}" gradientUnits="userSpaceOnUse" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"><stop offset="0" stop-color="${coloreTemperatura(p.v)}"/><stop offset="1" stop-color="${coloreTemperatura(q.v)}"/></linearGradient>`;
+    segs+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="url(#tg${o})" stroke-width="3.4" stroke-linecap="round"/>`}
+  let s=`<defs>${defs}</defs>`+f.s;
+  if(R.n>1){const ok=B.map((b,o)=>[b,o]).filter(([b])=>Number.isFinite(b.hi)&&Number.isFinite(b.lo));
+    if(ok.length)s+=`<polygon fill="url(#tg-band)" fill-opacity=".25" points="${ok.map(([b,o])=>f.xh(o)+','+f.y(b.hi)).join(' ')} ${ok.map(([b,o])=>f.xh(o)+','+f.y(b.lo)).reverse().join(' ')}"/>`}
+  s+=segs;
+  const lbl=f.w/12>26;
+  P.forEach(p=>{if(!p)return;const big=p.o%3===0;
+    s+=`<circle cx="${p.x}" cy="${p.y}" r="${big?3.8:2.2}" fill="${coloreTemperatura(p.v)}" stroke="#fff" stroke-width="${big?1.2:.6}"><title>${oraTesto(p.key)}: ${fmt(p.v,1)} °C</title></circle>`;
+    if(lbl&&p.o%6===0)s+=`<text x="${p.x}" y="${p.y-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#222" stroke="#fff" stroke-width="3" paint-order="stroke">${Math.round(p.v)}°</text>`});
   svg.innerHTML=s;
 }
 function gVento(R){
-  const svg=$('g-vento'),B=R.raff,D=R.dir;
-  const top=Math.max(60,...B.map(b=>b.hi||0))*1.2,f=telaio(svg,0,top,'raffiche km/h',passo(top));let s=f.s;
-  B.forEach((b,k)=>{const v=b.med||0;s+=`<rect x="${f.xc(k)-f.bw*.4}" y="${f.y(v)}" width="${f.bw*.8}" height="${f.y(0)-f.y(v)}" fill="${classe(VENTO_MAPPA,v)[1]}"><title>${b.key}: raffiche ${fmt(v,0)} km/h</title></rect>`;
+  const svg=$('g-vento'),B=R.raff,M=R.medio,D=R.dir;
+  const top=Math.max(40,...B.map(b=>Math.max(b.hi||0,b.med||0)))*1.15,strip=46;
+  const f=telaio(svg,0,top,'km/h',10,R.t0,{noGrid:true,strip});let s=f.s,lastY=Infinity;
+  // fasce Beaufort sull'asse: linee ai limiti di classe, grado a destra
+  BFT.forEach((b,n)=>{const lo=n?BFT[n-1][0]:0;if(lo>=top)return;const yl=f.y(lo),yh=f.y(Math.min(b[0],top));
+    s+=`<rect x="${f.W-f.m.r+1}" y="${yh}" width="5" height="${yl-yh}" fill="${b[1]}" stroke="#bbb" stroke-width=".4"/>`;
+    if(yl-yh>=11)s+=`<text x="${f.W-f.m.r+9}" y="${(yl+yh)/2+4}" font-size="11" fill="#555">F${n}</text>`;
+    if(n){s+=`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${yl}" y2="${yl}" stroke="#e5e5e5"/>`;
+      if(lastY-yl>=12){s+=`<text x="${f.m.l-7}" y="${yl+4}" text-anchor="end" font-size="12" fill="#555">${lo}</text>`;lastY=yl}}});
+  B.forEach((b,k)=>{const v=b.med||0,mm=M[k]?.med;
+    s+=`<rect x="${f.xc(k)-f.bw*.4}" y="${f.y(v)}" width="${f.bw*.8}" height="${f.y(0)-f.y(v)}" fill="${coloreBft(v)}" stroke="#0003" stroke-width=".6"><title>${oraTesto(b.key)} (+3 h): raffica ${fmt(v,0)} km/h · Beaufort ${beaufortForce(v)} (${nomeBft(beaufortForce(v))})</title></rect>`;
     if(R.n>1&&Number.isFinite(b.lo)&&Number.isFinite(b.hi))s+=`<line x1="${f.xc(k)}" x2="${f.xc(k)}" y1="${f.y(b.lo)}" y2="${f.y(b.hi)}" stroke="#555" stroke-width="1.4"/>`;
-    if(Number.isFinite(D[k]))s+=`<g transform="translate(${f.xc(k)} ${f.y(Math.max(b.hi||0,v))-14}) rotate(${D[k]+180})"><path d="M0,-8 L5,5 L0,2 L-5,5 Z" fill="#333"/></g>`});
+    if(Number.isFinite(mm)){s+=`<line x1="${f.xc(k)-f.bw*.4}" x2="${f.xc(k)+f.bw*.4}" y1="${f.y(mm)}" y2="${f.y(mm)}" stroke="#111" stroke-width="2.6"><title>Vento medio ${fmt(mm,0)} km/h · Beaufort ${beaufortForce(mm)}</title></line>`;
+      const t=`Vento medio ${fmt(mm,0)} km/h · Beaufort ${beaufortForce(mm)} (${nomeBft(beaufortForce(mm))}) · da ${dir16(D[k])}`;
+      s+=`<g transform="translate(${f.xc(k)} ${f.m.t+f.h+strip/2}) scale(.8) rotate(${Number.isFinite(D[k])?D[k]:0})" color="#1a1817"><title>${esc(t)}</title>${barbaParti(mm)}</g>`}});
   svg.innerHTML=s+`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="#222"/>`;
 }
 function grafici(){
   if(!S.dati[S.mod]&&S.sel.tipo==='mun')return;
   const R=calcola();if(!R.n)return;
   const nome=S.sel.tipo==='punto'?S.sel.nome:etich(S.sel.i);
-  const euNote=R.hasEu?'':' · saette non disponibili (ICON-EU assente)';
   $('t-pioggia').textContent=`Pioggia ogni 3 ore (72 h) · ${nome} · ${nomeMod(S.mod)}`;
-  $('n-pioggia').textContent=`3 giorni locali completi (${iso(giorno(0))} → ${iso(giorno(2))}, blocchi 01–04…22–01)${euNote}.`;
+  $('n-pioggia').textContent=R.hasEu?'':'Saette non disponibili (ICON-EU assente).';
   $('t-tv').textContent=`Temperatura e vento (72 h) · ${nome}`;
   gPioggia(R);gTemp(R);gVento(R);
 }
 
 // ---------- mappa municipale e layer meteo ----------
-let MAP=null,STRATO=null,MARK=null;
+let MAP=null,STRATO=null,MARK=null,LINEE=null,ETICH=[];
 function mapTimes(){return S.dati[$('map-model').value]?.mapCel?.[0]?.time||[]}
 function mapValidIndices(){
   const T=mapTimes(),run=S.runTs[$('map-model').value];
@@ -464,83 +505,115 @@ function aggiornaOreMappa(){
 function calcolaValoreMappa(model,i,layer,timeIdx,rainWin){
   const D=S.dati[model],cel=D?.mapCel?.filter((_,k)=>D.A[k]===i)||[],T=D?.mapCel?.[0]?.time||[];
   const time=layer==='rain'?T[rainWin?.end]:T[timeIdx];
-  if(!cel.length)return{value:NaN,label:'non disponibile',time};
-  const at=k=>cel.map(h=>h[k]?.[timeIdx]).filter(Number.isFinite);
+  if(!cel.length)return{value:NaN,label:'n.d.',time};
+  const at=k=>cel.map(h=>h?.[k]?.[timeIdx]).filter(Number.isFinite);
+  const dirMedia=()=>{const dirs=cel.map(h=>h?.wind_direction_10m?.[timeIdx]).filter(Number.isFinite);if(!dirs.length)return NaN;const u=dirs.reduce((a,d)=>a+Math.sin(d*Math.PI/180),0),v=dirs.reduce((a,d)=>a+Math.cos(d*Math.PI/180),0);return(Math.atan2(u,v)*180/Math.PI+360)%360};
   if(layer==='rain'){
     const w=rainWin||{start:0,end:0,duration:0};
-    if(!w.duration)return{value:NaN,label:'non disponibile',from:null,time:null,window:0};
-    const vals=cel.map(h=>{let z=0,c=0;for(let q=w.start+1;q<=w.end;q++){const v=h.precipitation?.[q];if(Number.isFinite(v)){z+=v;c++}}return c===w.duration?z:NaN}).filter(Number.isFinite);
+    if(!w.duration)return{value:NaN,label:'n.d.',from:null,time:null,window:0};
+    const vals=cel.map(h=>{let z=0,c=0;for(let q=w.start+1;q<=w.end;q++){const v=h?.precipitation?.[q];if(Number.isFinite(v)){z+=v;c++}}return c===w.duration?z:NaN}).filter(Number.isFinite);
     const v=med(vals);
     return{value:v,label:`${fmt(v)} mm`,from:T[w.start],time:T[w.end],window:w.duration};
   }
   if(layer==='temp'){const v=med(at('temperature_2m'));return{value:v,label:`${fmt(v,0)} °C`,time}}
-  if(layer==='wind'){
-    const sp=med(at('wind_speed_10m')),gust=med(at('wind_gusts_10m')),dirs=cel.map(h=>h.wind_direction_10m?.[timeIdx]).filter(Number.isFinite);
-    const u=dirs.reduce((a,d)=>a+Math.sin(d*Math.PI/180),0),v=dirs.reduce((a,d)=>a+Math.cos(d*Math.PI/180),0),dir=dirs.length?(Math.atan2(u,v)*180/Math.PI+360)%360:NaN;
-    return{value:sp,gust,dir,label:`${fmt(gust,0)} km/h`,time};
+  if(layer==='wind'||layer==='gust'){
+    const sp=med(at('wind_speed_10m')),gust=med(at('wind_gusts_10m')),dir=dirMedia();
+    return{value:sp,gust,dir,label:`${fmt(layer==='gust'?gust:sp,0)} km/h`,time};
   }
-  const codes=at('weather_code'),code=codes.length?codes.sort((a,b)=>codes.filter(x=>x===b).length-codes.filter(x=>x===a).length)[0]:NaN;
-  const temp=med(at('temperature_2m')),gust=med(at('wind_gusts_10m')),dirs=cel.map(h=>h.wind_direction_10m?.[timeIdx]).filter(Number.isFinite);
-  const u=dirs.reduce((a,d)=>a+Math.sin(d*Math.PI/180),0),v=dirs.reduce((a,d)=>a+Math.cos(d*Math.PI/180),0),dir=dirs.length?(Math.atan2(u,v)*180/Math.PI+360)%360:NaN;
-  return{value:temp,code,gust,dir,label:`${fmt(temp,0)} °C`,time};
+  const codes=at('weather_code'),code=codes.length?codes.slice().sort((a,b)=>codes.filter(x=>x===b).length-codes.filter(x=>x===a).length)[0]:NaN;
+  const temp=med(at('temperature_2m')),gust=med(at('wind_gusts_10m')),dir=dirMedia();
+  return{value:temp,code,gust,dir,notte:notte(time),label:`${fmt(temp,0)}°`,time};
 }
 function coloreTemperatura(t){const stops=[[-10,[49,39,130]],[0,[56,111,190]],[10,[126,190,218]],[20,[170,207,120]],[30,[246,190,55]],[40,[220,75,42]],[45,[120,20,45]]];const x=Math.max(-10,Math.min(45,t));let a=stops[0],b=stops.at(-1);for(let i=1;i<stops.length;i++)if(x<=stops[i][0]){a=stops[i-1];b=stops[i];break}const f=(x-a[0])/(b[0]-a[0]);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*f)).join(',')})`}
-function iconaMeteo(c){if(!Number.isFinite(c))return'🌡️';if(c===0)return'☀️';if(c<=2)return'🌤️';if(c===3)return'☁️';if(c<=48)return'🌫️';if(c<=67||(c>=80&&c<=82))return'🌧️';if(c<=77)return'🌨️';if(c>=95)return'⛈️';return'🌦️'}
+// icone: di notte luna al posto del sole
+function iconaMeteo(c,n=false){
+  if(!Number.isFinite(c))return'🌡️';
+  if(c===0)return n?'🌙':'☀️';
+  if(c<=2)return n?'<span class="wxn">🌙<i>☁️</i></span>':'🌤️';
+  if(c===3)return'☁️';if(c<=48)return'🌫️';if(c>=95)return'⛈️';if(c>=85)return'🌨️';
+  if(c>=80)return n?'🌧️':'🌦️';if(c<=67)return'🌧️';if(c<=77)return'🌨️';return'🌦️';
+}
 function coloreLayer(v,layer){if(!Number.isFinite(v))return'#eeeeee';
   if(layer==='rain'){const C=[[0,'#f4f4f4'],[1,'#c6e6fb'],[5,'#8cc8f2'],[10,'#4a9ee6'],[20,'#1f63c4'],[30,'#f5e33b'],[50,'#f5a623'],[75,'#e8541e'],[100,'#c01d2e'],[150,'#7b1fa2']];return C.filter(x=>v>=x[0]).at(-1)?.[1]||C[0][1]}
   if(layer==='temp')return coloreTemperatura(Math.round(v));
-  if(layer==='wind')return classe(VENTO_MAPPA,v)[1];
+  if(layer==='wind'||layer==='gust')return coloreBft(v);
   return '#e8eef5';
 }
 function legendaMappa(){
   const l=$('map-layer').value;
   if(l==='temp'){$('leg-mappa').innerHTML=`<div class="temp-scale"><span>−10 °C</span><div class="temp-gradient"></div><span>45 °C</span><small>Scala continua con intervalli di 1 °C</small></div>`;return}
-  if(l==='wind'){$('leg-mappa').innerHTML=VENTO_MAPPA.map(c=>`<span><i class="sw" style="background:${c[1]};outline:1px solid #ccc"></i>${c[2]}</span>`).join('')+`<span>${simboloBeaufortSvg(40,315,22)} raffiche (provenienza e forza)</span>`;return}
+  if(l==='wind'||l==='gust'){$('leg-mappa').innerHTML=`<span><b>${l==='wind'?'Vento medio a 10 m':'Raffica massima oraria'}</b> · colore e simbolo secondo la scala Beaufort; l'asta del simbolo punta verso la provenienza</span>`+legendaBft();return}
   if(l==='rain'){const C=[['0–1','#f4f4f4'],['1–5','#8cc8f2'],['5–10','#4a9ee6'],['10–20','#1f63c4'],['20–30','#f5e33b'],['30–50','#f5a623'],['50–75','#e8541e'],['75–100','#c01d2e'],['>100','#7b1fa2']];$('leg-mappa').innerHTML=C.map(c=>`<span><i class="sw" style="background:${c[1]};outline:1px solid #ccc"></i>${c[0]} mm</span>`).join('');return}
-  $('leg-mappa').innerHTML='<span>Icona: condizioni previste · simbolo Beaufort: raffiche (provenienza e forza) · valore: temperatura a 2 m</span>';
+  $('leg-mappa').innerHTML='<span>Icona: condizioni previste (🌙 di notte) · simbolo Beaufort: raffiche (forza e provenienza) · valore: temperatura a 2 m</span>';
 }
 function aggiornaInfoMun(){
   const el=$('muni-info');
   if(S.sel.tipo!=='mun'){el.textContent='Punto selezionato: '+S.sel.nome;return}
-  const i=S.sel.i,model=$('map-model').value,D=S.dati[model],cel=D?.mapCel?.filter((_,k)=>D.A[k]===i)||[];
+  const i=S.sel.i,model=$('map-model').value;
   const rainWin=selectedRainWindow(),ti=+$('map-time').value;
   const wx=calcolaValoreMappa(model,i,'weather',ti,rainWin);
   const rain=calcolaValoreMappa(model,i,'rain',ti,rainWin);
   const wind=calcolaValoreMappa(model,i,'wind',ti,rainWin);
-  const temp=med(cel.map(h=>h.temperature_2m?.[ti]).filter(Number.isFinite));
+  const fm=beaufortForce(wind.value),fg=beaufortForce(wind.gust);
+  const prov=Number.isFinite(wind.dir)?`${dir16(wind.dir)} (${Math.round(wind.dir)}°)`:'–';
   const fmtRange=rain.from?`${oraTesto(rain.from)} – ${oraTesto(rain.time)}`:'intervallo non disponibile';
-  el.innerHTML=`<strong>${esc(etich(i))}</strong> · ${oraTesto(wx.time)} <div class="muni-grid"><div class="muni-kpi"><small>Meteo</small><b>${iconaMeteo(wx.code)} ${esc(wx.label)}</b></div><div class="muni-kpi"><small>Temperatura</small><b>${fmt(temp,0)} °C</b></div><div class="muni-kpi"><small>Vento medio / Raffica</small><b>${fmt(wind.value,0)} / ${fmt(wind.gust,0)} km/h</b><small>${simboloBeaufortSvg(wind.gust,wind.dir,24)} direzione provenienza</small></div><div class="muni-kpi"><small>Pioggia (${rain.window||0} h)</small><b>${fmt(rain.value)} mm</b><small>${fmtRange}</small></div></div>`;
+  el.innerHTML=`<strong>${esc(etich(i))}</strong> · ${oraTesto(wx.time)} <div class="muni-grid">
+  <div class="muni-kpi"><small>Meteo</small><b>${iconaMeteo(wx.code,wx.notte)} ${esc(wx.label)}</b></div>
+  <div class="muni-kpi"><small>Temperatura</small><b>${fmt(wx.value,0)} °C</b></div>
+  <div class="muni-kpi"><small>Vento medio</small><b>${fmt(wind.value,0)} km/h</b><small>${simboloBeaufortSvg(wind.value,wind.dir,24,'Vento medio')} Beaufort ${fm<0?'–':fm} · ${esc(nomeBft(fm))}</small><small>Provenienza: <b style="font-size:13px;color:var(--ink)">${prov}</b></small></div>
+  <div class="muni-kpi"><small>Vento raffica</small><b>${fmt(wind.gust,0)} km/h</b><small>${simboloBeaufortSvg(wind.gust,wind.dir,24,'Raffica')} Beaufort ${fg<0?'–':fg} · ${esc(nomeBft(fg))}</small><small>Provenienza: <b style="font-size:13px;color:var(--ink)">${prov}</b></small></div>
+  <div class="muni-kpi"><small>Pioggia (${rain.window||0} h)</small><b>${fmt(rain.value)} mm</b><small>${fmtRange}</small></div></div>`;
+}
+// sposta le etichette che si sovrappongono e le collega al municipio con una linea sottile
+function declutter(){
+  if(!MAP||!ETICH.length)return;
+  if(LINEE)LINEE.clearLayers();else LINEE=L.layerGroup().addTo(MAP);
+  const it=ETICH.map(o=>{const el=o.mk.getElement()?.firstElementChild;if(!el)return null;const p=MAP.latLngToLayerPoint(o.ll);return{o,el,ax:p.x,ay:p.y,x:p.x,y:p.y,w:el.offsetWidth+4,h:el.offsetHeight+4}}).filter(Boolean);
+  for(let r=0;r<200;r++){let mv=false;
+    for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const a=it[i],b=it[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);if(ox<=0||oy<=0)continue;mv=true;
+      if(ox<oy){const s=(ox/2+.5)*(dx>=0?1:-1);a.x-=s;b.x+=s}else{const s=(oy/2+.5)*(dy>=0?1:-1);a.y-=s;b.y+=s}}
+    if(!mv)break}
+  it.forEach(a=>{const dx=a.x-a.ax,dy=a.y-a.ay;a.el.style.transform=`translate(-50%,-50%) translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+    if(Math.hypot(dx,dy)>a.h*.55){L.polyline([a.o.ll,MAP.layerPointToLatLng([a.x,a.y])],{color:'#222',weight:1,opacity:.75,interactive:false}).addTo(LINEE);L.circleMarker(a.o.ll,{radius:2.5,color:'#222',weight:1,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(LINEE)}});
 }
 function gMappa(){
   if(!window.L){$('mappa').textContent='Mappa non disponibile.';return}
-  if(!MAP){MAP=L.map('mappa',{scrollWheelZoom:false}).setView([41.89,12.5],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:15,opacity:.6}).addTo(MAP);MAP.fitBounds([[41.66,12.23],[42.14,12.86]])}
-  if(STRATO)STRATO.remove();STRATO=L.layerGroup().addTo(MAP);legendaMappa();
+  if(!MAP){MAP=L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:15,opacity:.6}).addTo(MAP);MAP.fitBounds([[41.655,12.234],[42.141,12.856]],{padding:[8,8]});MAP.on('zoomend resize',declutter)}
+  if(STRATO)STRATO.remove();STRATO=L.layerGroup().addTo(MAP);ETICH=[];legendaMappa();
   const layer=$('map-layer').value,model=$('map-model').value,rainWin=selectedRainWindow(),ti=+$('map-time').value;
   MUNICIPI.forEach((m,i)=>{
     const v=calcolaValoreMappa(model,i,layer,ti,rainWin);
-    const sel=S.sel.tipo==='mun'&&S.sel.i===i,fill=coloreLayer(layer==='wind'?v.gust:v.value,layer);
+    const sel=S.sel.tipo==='mun'&&S.sel.i===i,fill=coloreLayer(layer==='gust'?v.gust:v.value,layer);
     const pg=L.polygon(m[2].map(r=>r.map(p=>[p[1],p[0]])),{color:sel?'#111':'#555',weight:sel?3:1,fillColor:fill,fillOpacity:.68}).addTo(STRATO);
-    pg.on('click',()=>scegliMun(i,true));pg.bindTooltip(`${etich(i)} · ${v.label}`);
-    const barb=(layer==='wind'||layer==='weather')?simboloBeaufortSvg(v.gust,v.dir,24):'';
-    const wxIc=layer==='weather'?`<span class="wx">${iconaMeteo(v.code)}</span>`:'';
-    L.marker(centroide(m),{icon:L.divIcon({className:'map-label-wrap',html:`<div class="map-label">${wxIc}${barb}<span>${esc(v.label)}</span></div>`,iconSize:null}),interactive:false}).addTo(STRATO);
+    let tip=`${etich(i)} · ${v.label}`;
+    if(layer==='wind'||layer==='gust'){const f=beaufortForce(layer==='gust'?v.gust:v.value);tip+=` · Beaufort ${f} · da ${dir16(v.dir)}`}
+    pg.on('click',()=>scegliMun(i,true));pg.bindTooltip(tip);
+    let top='';
+    if(layer==='weather')top=`<span class="wx">${iconaMeteo(v.code,v.notte)}</span>${simboloBeaufortSvg(v.gust,v.dir,22,'Raffica')}`;
+    else if(layer==='wind')top=simboloBeaufortSvg(v.value,v.dir,22,'Vento medio');
+    else if(layer==='gust')top=simboloBeaufortSvg(v.gust,v.dir,22,'Raffica');
+    const ll=L.latLng(ANCORE[i]);
+    const mk=L.marker(ll,{icon:L.divIcon({className:'map-label-wrap',html:`<div class="map-label${sel?' sel':''}">${top?`<div class="r">${top}</div>`:''}<span>${esc(v.label)}</span></div>`,iconSize:null}),interactive:false,zIndexOffset:sel?1000:0}).addTo(STRATO);
+    ETICH.push({ll,mk});
   });
   if(MARK)MARK.remove();if(S.sel.tipo==='punto')MARK=L.circleMarker([S.sel.lat,S.sel.lon],{radius:8,color:'#111',fillColor:'#f2b400',fillOpacity:1}).addTo(MAP).bindTooltip(S.sel.nome);
   const isRain=layer==='rain',{time}=selectedMapTime();
   $('rain-dur-wrap').hidden=!isRain;$('rain-hours-wrap').hidden=!isRain;$('map-time-wrap').hidden=isRain;
   $('map-time-prev').title=isRain?'Finestra precedente':'Ora precedente';$('map-time-next').title=isRain?'Finestra successiva':'Ora successiva';
   $('map-range-note').textContent=isRain?(rainWin.duration?`Valori cumulati (${rainWin.duration} h): ${oraTesto(mapTimes()[rainWin.start])} → ${oraTesto(mapTimes()[rainWin.end])}.`:'Seleziona una durata e un intervallo.'):`Valori orari · ${nomeMod(model)} · ${oraTesto(time)}.`;
+  declutter();
   aggiornaInfoMun();
 }
 
 // ---------- legende e menu ----------
 $('leg-pioggia').innerHTML=CLASSI.map(c=>`<span><i class="sw" style="background:${c[1]}"></i>${c[2]}</span>`).join('')+'<span><i class="sw" style="height:2px;background:#555"></i>differenza tra le zone</span>';
 $('leg-saette').innerHTML=[[1,'temporali possibili'],[2,'temporali forti'],[3,'temporali molto forti']].map(([n,t])=>`<span><b class="bolt">${'⚡'.repeat(n)}</b>${t}</span>`).join('');
-$('leg-temp').innerHTML='<div class="temp-scale"><span>−10 °C</span><div class="temp-gradient"></div><span>45 °C</span><small>Linea colorata secondo la scala temperatura della mappa</small></div>';
-$('leg-vento').innerHTML=VENTO_MAPPA.map(c=>`<span><i class="sw" style="background:${c[1]};outline:1px solid #ccc"></i>${c[2]}</span>`).join('')+'<span>▲ la freccia indica dove va il vento</span>';
+$('leg-temp').innerHTML='<div class="temp-scale"><span>−10 °C</span><div class="temp-gradient"></div><span>45 °C</span><small>Linea oraria e punti colorati secondo la scala temperatura della mappa; fascia chiara: differenza tra le zone</small></div>';
+$('leg-vento').innerHTML=`<span>Barre: raffica massima nelle 3 ore · <b>▬</b> vento medio · simbolo sotto l'asse: vento medio (grado Beaufort e provenienza) · F0–F12 a destra: gradi Beaufort</span>`+legendaBft();
+$('leg-mare').innerHTML=DOUGLAS.map(d=>`<span><i class="sw" style="background:${d[4]};outline:1px solid #ccc"></i><b>${d[0]}</b> ${d[3]} <small>(${d[0]===0?'0 m':d[0]===1?'< 0,10 m':d[0]===9?'> 14 m':numAsse(d[1])+'–'+numAsse(d[2])+' m'})</small></span>`).join('');
 $('muni').innerHTML=MUNICIPI.map((m,i)=>`<option value="${i}">${esc(m[0]+' · '+(NOMI[m[0]]||''))}</option>`).join('');
 
-// ---------- preannuncio e mareggiate ----------
+// ---------- preannuncio e stato del mare ----------
 const LIVELLI=['NON SIGNIFICATIVO','POTENZIALMENTE SIGNIFICATIVO','INTENSO','ECCEZIONALE'];
 const SOGLIE={
  PIOGGIA:{f:v=>Math.max(v.p6>80?3:v.p6>40?2:v.p6>10?1:0,v.p24>100?3:v.p24>80?2:v.p24>20?1:0),t:['<10 mm/6h e <20 mm/24h','>10 mm/6h o >20 mm/24h','>40 mm/6h o >80 mm/24h','>80 mm/6h o >100 mm/24h']},
@@ -555,7 +628,7 @@ let ONDA=null;
 async function caricaOnda(){
   try{
     const pts=[[41.70,12.20],[41.72,12.28],[41.66,12.30],[41.75,12.24]];
-    const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${pts.map(x=>x[0]).join(',')}&longitude=${pts.map(x=>x[1]).join(',')}&hourly=wave_height,wave_direction&timezone=Europe/Rome&past_days=2&forecast_days=4`;
+    const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${pts.map(x=>x[0]).join(',')}&longitude=${pts.map(x=>x[1]).join(',')}&hourly=wave_height,wave_direction&timezone=Europe/Rome&past_days=2&forecast_days=5`;
     const raw=await prendi(u),L=Array.isArray(raw)?raw:[raw],first=L[0]?.hourly;if(!first)throw new Error('dati marini assenti');
     const H=first.time.map((_,i)=>L.map(x=>x.hourly?.wave_height?.[i]).filter(Number.isFinite)),D=first.time.map((_,i)=>L.map(x=>x.hourly?.wave_direction?.[i]).filter(Number.isFinite));
     ONDA={time:first.time,_tm:timeMap(first),hs:H.map(a=>a.length?med(a):NaN),dir:D.map(a=>{if(!a.length)return NaN;const u=a.reduce((s,d)=>s+Math.sin(d*Math.PI/180),0),v=a.reduce((s,d)=>s+Math.cos(d*Math.PI/180),0);return(Math.atan2(u,v)*180/Math.PI+360)%360})};
@@ -563,18 +636,31 @@ async function caricaOnda(){
 }
 function renderOnda(){
   const panel=$('wave-panel');if(S.sel.tipo!=='mun'||MUNICIPI[S.sel.i][0]!=='X'){panel.hidden=true;return}panel.hidden=false;
-  if(!ONDA){$('wave-chart').innerHTML='';$('wave-dir').textContent='Dati marini temporaneamente non disponibili.';$('wave-table').innerHTML='';return}
-  const T=ONDA.time,H=ONDA.hs,startKey=iso(giorno(0))+'T00:00';
-  let a=ONDA._tm?.get(startKey);if(a==null)a=Math.max(0,T.findIndex(t=>t.slice(0,16)>=startKey));
-  const b=Math.min(T.length,a+72),vals=H.slice(a,b).filter(Number.isFinite),max=Math.max(1,...vals)*1.2,W=900,Hh=250,l=52,r=15,top=18,bot=45,w=W-l-r,h=Hh-top-bot,x=i=>l+(i-a)*w/Math.max(1,b-a-1),y=v=>top+h-v/max*h;
-  let svg='';for(let z=0;z<=Math.ceil(max);z++)svg+=`<line x1="${l}" x2="${W-r}" y1="${y(z)}" y2="${y(z)}" stroke="#e5e5e5"/><text x="${l-8}" y="${y(z)+4}" text-anchor="end" font-size="12">${z.toFixed(0)}</text>`;
-  const pts=H.slice(a,b).map((v,j)=>Number.isFinite(v)?`${x(a+j)},${y(v)}`:null).filter(Boolean).join(' ');
-  svg+=`<polyline points="${pts}" fill="none" stroke="#1674b8" stroke-width="3"/><text x="12" y="${top+h/2}" transform="rotate(-90 12 ${top+h/2})" text-anchor="middle" font-size="12">Hs (m)</text>`;
-  for(let j=0;j<b-a;j+=6){const t=new Date(T[a+j].replace(' ','T'));svg+=`<text x="${x(a+j)}" y="${Hh-12}" text-anchor="middle" font-size="11">${String(t.getHours()).padStart(2,'0')}</text>`}
-  $('wave-chart').setAttribute('viewBox',`0 0 ${W} ${Hh}`);$('wave-chart').innerHTML=svg;
-  const dirs=[];for(let j=0;j<b-a;j+=3){const t=new Date(T[a+j].replace(' ','T')),d=ONDA.dir[a+j],hs=H[a+j];if(Number.isFinite(d)&&Number.isFinite(hs))dirs.push(`<span>${t.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${String(t.getHours()).padStart(2,'0')}h · Hs ${fmt(hs)} m · <b style="display:inline-block;transform:rotate(${Math.round(d)}deg)">↑</b> ${Math.round(d)}°</span>`)}
-  $('wave-dir').innerHTML=dirs.join('');
-  let rows='<table><thead><tr><th>Ora</th><th>Hs (m)</th><th>Direzione</th></tr></thead><tbody>';for(let j=a;j<b;j++){const t=new Date(T[j].replace(' ','T')),d=ONDA.dir[j],hs=H[j];rows+=`<tr><td>${t.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${fmt(hs)}</td><td>${Number.isFinite(d)?Math.round(d)+'°':'–'}</td></tr>`}rows+='</tbody></table>';$('wave-table').innerHTML=rows;
+  const svg=$('wave-chart');
+  if(!ONDA){svg.innerHTML='';$('wave-note').textContent='Dati marini temporaneamente non disponibili.';return}
+  const t0=t0Mod(S.mod),HS=[],DR=[];
+  for(let o=0;o<=72;o++){const i=ONDA._tm.get(keyOf(addH(t0,o)));HS.push(i==null?NaN:ONDA.hs[i]);DR.push(i==null?NaN:ONDA.dir[i])}
+  const fin=HS.filter(Number.isFinite);
+  if(!fin.length){svg.innerHTML='';$('wave-note').textContent='Dati marini non disponibili per le prossime 72 ore.';return}
+  const mx=Math.max(...fin),ymax=Math.max(.6,mx*1.3),step=ymax>8?2:ymax>4?1:ymax>2?.5:ymax>1?.25:.1,strip=34;
+  const gMax=DOUGLAS.find(d=>d[0]>0&&mx<d[2])||DOUGLAS.at(-1);
+  $('wave-note').textContent=`${oraTesto(keyOf(t0))} → ${oraTesto(keyOf(addH(t0,72)))} · Hs massima ${fmt(mx,2)} m (Douglas ${gMax[0]}, ${gMax[3].toLowerCase()})`;
+  const f=telaio(svg,0,ymax,'Hs (m)',step,t0,{blocchi:false,strip});
+  let s='';
+  DOUGLAS.forEach(([n,lo,hi,nome,col])=>{if(!n||lo>=ymax)return;const y1=f.y(Math.min(hi,ymax)),y0=f.y(lo);
+    s+=`<rect x="${f.m.l}" y="${y1}" width="${f.w}" height="${y0-y1}" fill="${col}"/>`;
+    if(y0-y1>=14)s+=`<text x="${f.W-f.m.r-6}" y="${(y0+y1)/2+4}" text-anchor="end" font-size="11" font-weight="700" fill="#21405f" stroke="#fff" stroke-width="3" paint-order="stroke">${n} · ${nome}</text>`});
+  s+=f.s;
+  const pts=HS.map((v,o)=>Number.isFinite(v)?`${f.xh(o)},${f.y(v)}`:null).filter(Boolean).join(' ');
+  s+=`<polyline points="${pts}" fill="none" stroke="#0b3d78" stroke-width="2.8" stroke-linejoin="round"/>`;
+  HS.forEach((v,o)=>{if(Number.isFinite(v)&&o%3===0)s+=`<circle cx="${f.xh(o)}" cy="${f.y(v)}" r="2.6" fill="#0b3d78"><title>${oraTesto(keyOf(addH(t0,o)))}: Hs ${fmt(v,2)} m · da ${dir16(DR[o])}</title></circle>`});
+  s+=`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="#222"/>`;
+  // frecce di direzione sotto l'asse (verso di propagazione) con sigla di provenienza
+  const ogni=f.w/24>=26?3:6;
+  for(let o=0;o<=72;o+=3){const d=DR[o];if(!Number.isFinite(d))continue;const x=f.xh(o),y=f.m.t+f.h+11;
+    s+=`<g transform="translate(${x} ${y}) rotate(${d+180})"><title>${oraTesto(keyOf(addH(t0,o)))}: onde da ${dir16(d)} (${Math.round(d)}°)</title><path d="M0,-8 L4.5,5 L0,2.5 L-4.5,5 Z" fill="#123f8c"/></g>`;
+    if(o%ogni===0)s+=`<text x="${x}" y="${y+20}" text-anchor="middle" font-size="9.5" fill="#123f8c" font-weight="700">${dir16(d)}</text>`}
+  svg.innerHTML=s;
 }
 function valutaGiorno(i,d){
   const D=S.dati[S.mod],E=S.dati.icon_eu;if(!D)return null;
@@ -582,6 +668,7 @@ function valutaGiorno(i,d){
   const dayStr=iso(giorno(d)),v={};
   const p6=[],p24=[],g=[],tx=[],tn=[],sn=[];
   for(const h of cel){
+    if(!h)continue;
     const idxs=[];
     for(let hr=0;hr<24;hr++){const idx=h._tm?.get(`${dayStr}T${String(hr).padStart(2,'0')}:00`);if(idx!=null)idxs.push(idx)}
     let s24=0,m6=0,gm=-1,txm=-99,tnm=99,sns=0;
@@ -595,8 +682,8 @@ function valutaGiorno(i,d){
     p24.push(s24);p6.push(m6);if(gm>=0)g.push(gm);if(txm>-99){tx.push(txm);tn.push(tnm)}sn.push(sns);
   }
   v.p6=perc(p6,.9);v.p24=perc(p24,.9);v.g=perc(g,.9);v.tx=perc(tx,.9);v.tn=perc(tn,.1);v.sn=perc(sn,.9);
-  const P=blocchi(cel,(h,idx)=>somma(h.precipitation,idx)),X=eu.length?indici(eu):[];
-  let ts=0;for(let k=8*d;k<8*d+8;k++)ts=Math.max(ts,saette(P[k],X[k]));v.ts=ts;
+  const keys=chiaviGiorno(d),P=blocchi(cel,(h,idx)=>somma(h.precipitation,idx),keys),X=eu.length?indici(eu,keys):[];
+  let ts=0;for(let k=0;k<8;k++)ts=Math.max(ts,saette(P[k],X[k]));v.ts=ts;
   if(MUNICIPI[i][0]==='X'&&ONDA){
     const hsVals=[];
     for(let hr=0;hr<24;hr++){const idx=ONDA._tm?.get(`${dayStr}T${String(hr).padStart(2,'0')}:00`);if(idx!=null&&Number.isFinite(ONDA.hs[idx]))hsVals.push(ONDA.hs[idx])}
@@ -605,8 +692,8 @@ function valutaGiorno(i,d){
   return v;
 }
 function scenario(d){
-  const righe={};
-  for(const ev of Object.keys(SOGLIE)){const L=MUNICIPI.map((m,i)=>{const v=valutaGiorno(i,d);return v?SOGLIE[ev].f(v):null});righe[ev]=L}
+  const righe={},vals=MUNICIPI.map((m,i)=>valutaGiorno(i,d));
+  for(const ev of Object.keys(SOGLIE))righe[ev]=vals.map(v=>v?SOGLIE[ev].f(v):null);
   return righe;
 }
 function celle(L){
@@ -616,19 +703,20 @@ function celle(L){
   const cnt=[0,0,0,0];val.forEach(x=>cnt[x[0]]++);const base=cnt.indexOf(Math.max(...cnt));
   val.forEach(([l,i])=>{if(l!==base)out[l]+=(out[l]?', ':'Mun. ')+ARABO[MUNICIPI[i][0]]});out[base]='Restanti Mun.';return out;
 }
+const colgroup=`<colgroup><col style="width:18%">${'<col style="width:20.5%">'.repeat(4)}</colgroup>`;
 function gPreannuncio(){
   if(!S.dati[S.mod])return;let html='',txt=`PREANNUNCIO DI FENOMENI METEOROLOGICI AVVERSI - Roma Capitale\nValutazione automatica ${nomeMod(S.mod)} del ${new Date().toLocaleString('it-IT')}\n`;
   for(let d=0;d<3;d++){const g=giorno(d),tit=`SCENARIO per il ${g.getDate()} ${g.toLocaleString('it-IT',{month:'long'})} ${g.getFullYear()}`,R=scenario(d);
-    html+=`<table class="pre"><caption>${tit}</caption><tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`;txt+=`\n${tit}\n`;
+    html+=`<table class="pre"><caption>${tit}</caption>${colgroup}<tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`;txt+=`\n${tit}\n`;
     for(const[ev,L]of Object.entries(R)){const c=celle(L);html+=`<tr><td>${ev}</td>${c.map((x,j)=>`<td class="${x?(j?'l'+j:'l0x'):''}">${esc(x)}</td>`).join('')}</tr>`;
       txt+=`${ev}: `+c.map((x,j)=>x?`${LIVELLI[j]} (${x})`:'').filter(Boolean).join('; ')+'\n'}
     html+='</table>'}
   $('pre-tab').innerHTML=html;$('pre-info').textContent=`Modello: ${nomeMod(S.mod)} · run ${S.runLabel[S.mod]||'non disponibile'} · temporali da ICON-EU · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`;S.preTxt=txt;
 }
-$('pre-soglie').innerHTML=`<tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`+Object.entries(SOGLIE).map(([ev,o])=>`<tr><td>${ev}</td>${o.t.map((t,j)=>`<td class="${j?'l'+j:'l0x'}">${t}</td>`).join('')}</tr>`).join('');
+$('pre-soglie').innerHTML=colgroup+`<tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`+Object.entries(SOGLIE).map(([ev,o])=>`<tr><td>${ev}</td>${o.t.map((t,j)=>`<td class="${j?'l'+j:'l0x'}">${t}</td>`).join('')}</tr>`).join('');
 $('pre-copia').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.preTxt||'');$('pre-copia').textContent='Copiato'}catch(e){$('pre-copia').textContent='Copia non riuscita'}setTimeout(()=>$('pre-copia').textContent='Copia testo',1500)});
 function vista(){const pre=location.hash==='#preannuncio';$('v-pre').hidden=!pre;$('v-prev').hidden=pre;$('tab-pre').classList.toggle('on',pre);$('tab-prev').classList.toggle('on',!pre);
-  if(pre)gPreannuncio();else{grafici();if(MAP)setTimeout(()=>MAP.invalidateSize(),50)}}
+  if(pre)gPreannuncio();else{grafici();renderOnda();if(MAP)setTimeout(()=>{MAP.invalidateSize();declutter()},50)}}
 addEventListener('hashchange',vista);
 
 // ---------- caricamento ----------
@@ -654,7 +742,7 @@ async function scegliPunto(nome,lat,lon){
   }catch(e){$('stato').textContent='Errore: '+e.message}
 }
 $('muni').addEventListener('change',e=>scegliMun(+e.target.value));
-$('modello').addEventListener('change',async e=>{S.mod=e.target.value;$('map-model').value=S.mod;await aggiornaRun(S.mod);aggiornaOreMappa();gMappa();grafici();if(location.hash==='#preannuncio')gPreannuncio()});
+$('modello').addEventListener('change',async e=>{S.mod=e.target.value;$('map-model').value=S.mod;await aggiornaRun(S.mod);aggiornaOreMappa();gMappa();grafici();renderOnda();if(location.hash==='#preannuncio')gPreannuncio()});
 $('map-layer').addEventListener('change',gMappa);
 $('rain-dur').addEventListener('change',()=>{aggiornaFinestrePioggia(false);gMappa()});
 $('rain-hours').addEventListener('change',gMappa);
@@ -696,7 +784,7 @@ $('cerca').addEventListener('input',()=>{
 });
 $('cerca').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const primo=$('risultati').querySelector('button');if(primo)primo.click();else cerca()}if(e.key==='Escape')$('risultati').innerHTML=''});
 $('vai').addEventListener('click',()=>{ultimoQuery='';cerca()});
-let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;grafici()}});
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;grafici();renderOnda()}});
 avvia();
 }
 </script>
