@@ -45,6 +45,11 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 #mappa{height:520px}
 .mlab{background:none;border:0;box-shadow:none;font:700 12px "Libre Franklin",sans-serif;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff;text-align:center;white-space:nowrap}
 .links{margin-top:8px;font-size:14px}.links a{color:#fff}
+.tabs{display:flex;gap:4px;margin-top:14px}.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;font-weight:700;background:#ffffff22;min-height:44px}.tabs a.on{background:#fff;color:var(--blu)}
+.pre th,.pre td{white-space:normal;text-align:center;border:1px solid #ccc;padding:6px;font-size:14px}.pre th:first-child,.pre td:first-child{text-align:left;font-weight:700;width:18%}
+.pre .l1{background:#fff3b0}.pre .l2{background:#ffc078}.pre .l3{background:#ff8a80}.pre .l0x{background:#e8f5e9}
+.pre caption{text-align:left;font-weight:800;font-size:18px;padding:12px 0 6px}
+#v-pre .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -59,10 +64,12 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   </div>
   <div id="risultati"></div>
   <p class="links">Per il resto d'Italia: <a href="https://giaguglielmo.github.io/meteoL/">MeteoL</a></p>
+  <nav class="tabs"><a href="#previsioni" id="tab-prev" class="on">Previsioni</a><a href="#preannuncio" id="tab-pre">Preannuncio fenomeni</a></nav>
 </div></header>
 
 <main class="wrap">
 <p id="stato">Caricamento…</p>
+<div id="v-prev">
 
 <section>
   <h2>Mappa dei municipi</h2>
@@ -86,6 +93,19 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   <div class="leg" id="leg-vento"></div>
   <svg class="ch" id="g-vento" height="250"></svg>
 </section>
+</div>
+<div id="v-pre" hidden>
+<section>
+  <h2>Preannuncio di fenomeni meteorologici avversi · Roma Capitale</h2>
+  <p class="nota">Valutazione automatica dai modelli, con le soglie della scheda di preannuncio. È uno strumento di supporto per chi redige il bollettino, non lo sostituisce.</p>
+  <div class="bar"><span id="pre-info" class="nota"></span><button id="pre-copia">Copia testo</button></div>
+  <div id="pre-tab" class="scroll"></div>
+  <details><summary>Come è calcolato</summary>
+  <p class="nota">Per ogni municipio si usano tutte le celle del modello che cadono al suo interno. Pioggia, vento, neve e temperature massime: si prende il valore alto tra le celle (90° percentile), così che un municipio venga segnalato se una sua parte significativa supera la soglia. Temperature minime: 10° percentile. Pioggia: massimo su 6 ore consecutive e totale del giorno (00–24). Temporali: dalla regola delle saette (indici K, Total Totals, CAPE e codice temporale di ICON-EU) — una saetta = potenzialmente significativo, due = intenso, tre = eccezionale. Mareggiate: altezza d'onda significativa massima davanti a Ostia (Open-Meteo Marine), solo per il Municipio 10.</p>
+  <div class="scroll"><table class="pre" id="pre-soglie"></table></div>
+  </details>
+</section>
+</div>
 <footer>Dati: Open-Meteo.com (ICON-2I Arpae/ItaliaMeteo, ICON-EU DWD). Confini dei municipi: © OpenStreetMap, semplificati. I temporali sono stimati con gli indici di ICON-EU. Elaborazione automatica: è una previsione e può cambiare.</footer>
 </main>
 
@@ -185,7 +205,7 @@ const etich=i=>`Municipio ${MUNICIPI[i][0]} · ${NOMI[MUNICIPI[i][0]]||''}`;
 
 // ---------- stato ----------
 const S={mod:$('modello').value,dati:{},sel:{tipo:'mun',i:0},punto:null};
-const VARS='precipitation,temperature_2m,wind_gusts_10m,wind_speed_10m,wind_direction_10m';
+const VARS='precipitation,temperature_2m,wind_gusts_10m,wind_speed_10m,wind_direction_10m,snowfall';
 const IDX=',weather_code,cape,temperature_850hPa,dew_point_850hPa,temperature_700hPa,dew_point_700hPa,temperature_500hPa';
 function celleSel(m){
   if(S.sel.tipo==='punto')return S.punto?.[m]||[];
@@ -258,6 +278,63 @@ $('leg-saette').innerHTML=[[1,'temporali possibili'],[2,'temporali forti'],[3,'t
 $('leg-vento').innerHTML=VENTO.map(c=>`<span><i class="sw" style="background:${c[1]}"></i>${c[2]}</span>`).join('')+'<span>▲ la freccia indica dove va il vento</span>';
 $('muni').innerHTML=MUNICIPI.map((m,i)=>`<option value="${i}">${esc(m[0]+' · '+(NOMI[m[0]]||''))}</option>`).join('');
 
+// ---------- preannuncio ----------
+const LIVELLI=['NON SIGNIFICATIVO','POTENZIALMENTE SIGNIFICATIVO','INTENSO','ECCEZIONALE'];
+const SOGLIE={
+ PIOGGIA:{f:v=>Math.max(v.p6>80?3:v.p6>40?2:v.p6>10?1:0,v.p24>100?3:v.p24>80?2:v.p24>20?1:0),t:['<10 mm/6h e <20 mm/24h','>10 mm/6h o >20 mm/24h','>40 mm/6h o >80 mm/24h','>80 mm/6h o >100 mm/24h']},
+ TEMPORALI:{f:v=>v.ts,t:['Fenomeni assenti o imprevedibili','Bassa probabilità di temporali forti','Rischio temporali forti','Rischio temporali violenti']},
+ VENTO:{f:v=>v.g>100?3:v.g>80?2:v.g>50?1:0,t:['Raffiche <50 km/h','Raffiche >50 km/h','Raffiche >80 km/h','Raffiche >100 km/h']},
+ MAREGGIATE:{f:v=>v.hs==null?null:v.hs>=5?3:v.hs>=4?2:v.hs>=2.5?1:0,t:['Hs <2,5 m','2,5 ≤ Hs <4 m','4 ≤ Hs <5 m','Hs ≥5 m']},
+ NEVE:{f:v=>v.sn>10?3:v.sn>5?2:v.sn>1?1:0,t:['Pioggia mista a neve','Nevicate >1 cm','Nevicate >5 cm','Nevicate >10 cm']},
+ 'TEMPERATURE ELEVATE':{f:v=>v.tx>38?3:v.tx>35?2:v.tx>32?1:0,t:['<32°','>32°','>35°','>38°']},
+ 'TEMPERATURE BASSE':{f:v=>v.tn<-5?3:v.tn<-2?2:v.tn<2?1:0,t:['>2°','<2°','<-2°','<-5°']}};
+const ARABO={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10,XI:11,XII:12,XIII:13,XIV:14,XV:15};
+let ONDA=null;
+async function caricaOnda(){try{const u=`https://marine-api.open-meteo.com/v1/marine?latitude=41.70&longitude=12.20&hourly=wave_height&timezone=Europe/Rome&start_date=${iso(giorno(0))}&end_date=${iso(giorno(3))}`;ONDA=(await prendi(u)).hourly?.wave_height||null}catch(e){ONDA=null}}
+function valutaGiorno(i,d){
+  const D=S.dati[S.mod],E=S.dati.icon_eu;if(!D)return null;
+  const cel=D.cel.filter((_,k)=>D.A[k]===i),eu=E?E.cel.filter((_,k)=>E.A[k]===i):[];
+  const a=24*d+1,b=24*d+24,v={};
+  const p6=[],p24=[],g=[],tx=[],tn=[],sn=[];
+  for(const h of cel){let s24=0,m6=0,gm=-1,txm=-99,tnm=99,sns=0;
+    for(let t=a;t<=b;t++){const r=h.precipitation?.[t];if(r!=null)s24+=r;
+      if(t>=a+5){let w=0;for(let q=t-5;q<=t;q++)w+=h.precipitation?.[q]??0;m6=Math.max(m6,w)}
+      const gg=h.wind_gusts_10m?.[t];if(gg!=null)gm=Math.max(gm,gg);
+      const te=h.temperature_2m?.[t];if(te!=null){txm=Math.max(txm,te);tnm=Math.min(tnm,te)}
+      sns+=h.snowfall?.[t]??0}
+    p24.push(s24);p6.push(m6);if(gm>=0)g.push(gm);if(txm>-99){tx.push(txm);tn.push(tnm)}sn.push(sns)}
+  v.p6=perc(p6,.9);v.p24=perc(p24,.9);v.g=perc(g,.9);v.tx=perc(tx,.9);v.tn=perc(tn,.1);v.sn=perc(sn,.9);
+  const P=blocchi(cel,(h,k)=>somma(h.precipitation,k)),X=indici(eu);let ts=0;for(let k=8*d;k<8*d+8;k++)ts=Math.max(ts,saette(P[k],X[k]));v.ts=ts;
+  v.hs=MUNICIPI[i][0]==='X'&&ONDA?Math.max(...ONDA.slice(a,b+1).filter(x=>x!=null)):null;
+  return v;
+}
+function scenario(d){
+  const righe={};
+  for(const ev of Object.keys(SOGLIE)){const L=MUNICIPI.map((m,i)=>{const v=valutaGiorno(i,d);return v?SOGLIE[ev].f(v):null});righe[ev]=L}
+  return righe;
+}
+function celle(L){
+  const out=['','','',''],val=L.map((l,i)=>[l,i]).filter(x=>x[0]!=null);if(!val.length)return out;
+  if(val.length===MUNICIPI.length&&val.every(x=>x[0]===val[0][0])){out[val[0][0]]='X';return out}
+  if(val.length<MUNICIPI.length){val.forEach(([l,i])=>out[l]+=(out[l]?', ':'Mun. ')+ARABO[MUNICIPI[i][0]]);return out}
+  const cnt=[0,0,0,0];val.forEach(x=>cnt[x[0]]++);const base=cnt.indexOf(Math.max(...cnt));
+  val.forEach(([l,i])=>{if(l!==base)out[l]+=(out[l]?', ':'Mun. ')+ARABO[MUNICIPI[i][0]]});out[base]='Restanti Mun.';return out;
+}
+function gPreannuncio(){
+  if(!S.dati[S.mod])return;let html='',txt=`PREANNUNCIO DI FENOMENI METEOROLOGICI AVVERSI - Roma Capitale\nValutazione automatica ${nomeMod(S.mod)} del ${new Date().toLocaleString('it-IT')}\n`;
+  for(let d=0;d<3;d++){const g=giorno(d),tit=`SCENARIO per il ${g.getDate()} ${g.toLocaleString('it-IT',{month:'long'})} ${g.getFullYear()}`,R=scenario(d);
+    html+=`<table class="pre"><caption>${tit}</caption><tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`;txt+=`\n${tit}\n`;
+    for(const[ev,L]of Object.entries(R)){const c=celle(L);html+=`<tr><td>${ev}</td>${c.map((x,j)=>`<td class="${x?(j?'l'+j:'l0x'):''}">${esc(x)}</td>`).join('')}</tr>`;
+      txt+=`${ev}: `+c.map((x,j)=>x?`${LIVELLI[j]} (${x})`:'').filter(Boolean).join('; ')+'\n'}
+    html+='</table>'}
+  $('pre-tab').innerHTML=html;$('pre-info').textContent=`Modello: ${nomeMod(S.mod)} · temporali da ICON-EU · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`;S.preTxt=txt;
+}
+$('pre-soglie').innerHTML=`<tr><th>EVENTO</th>${LIVELLI.map(l=>`<th>${l}</th>`).join('')}</tr>`+Object.entries(SOGLIE).map(([ev,o])=>`<tr><td>${ev}</td>${o.t.map((t,j)=>`<td class="${j?'l'+j:'l0x'}">${t}</td>`).join('')}</tr>`).join('');
+$('pre-copia').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.preTxt||'');$('pre-copia').textContent='Copiato'}catch(e){$('pre-copia').textContent='Copia non riuscita'}setTimeout(()=>$('pre-copia').textContent='Copia testo',1500)});
+function vista(){const pre=location.hash==='#preannuncio';$('v-pre').hidden=!pre;$('v-prev').hidden=pre;$('tab-pre').classList.toggle('on',pre);$('tab-prev').classList.toggle('on',!pre);
+  if(pre)gPreannuncio();else{grafici();if(MAP)setTimeout(()=>MAP.invalidateSize(),50)}}
+addEventListener('hashchange',vista);
+
 // ---------- caricamento ----------
 async function caricaModello(m){
   if(S.dati[m])return;const{P,A}=campiona(m);
@@ -269,7 +346,7 @@ async function avvia(){
   await Promise.all(MODELLI.map(([m])=>caricaModello(m).catch(e=>err.push(nomeMod(m)+': '+e.message))));
   if(!S.dati[S.mod]&&S.dati.icon_eu){S.mod='icon_eu';$('modello').value='icon_eu'}
   $('stato').textContent=`Aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(err.length?' · non disponibile: '+err.join('; '):'');
-  gMappa();grafici();
+  await caricaOnda();gMappa();grafici();vista();
 }
 function scegliMun(i,scorri){S.sel={tipo:'mun',i};$('muni').value=i;$('risultati').innerHTML='';gMappa();grafici();if(scorri)$('t-pioggia').scrollIntoView?.({behavior:'smooth',block:'start'})}
 async function scegliPunto(nome,lat,lon){
@@ -280,7 +357,7 @@ async function scegliPunto(nome,lat,lon){
   }catch(e){$('stato').textContent='Errore: '+e.message}
 }
 $('muni').addEventListener('change',e=>scegliMun(+e.target.value));
-$('modello').addEventListener('change',e=>{S.mod=e.target.value;gMappa();grafici()});
+$('modello').addEventListener('change',e=>{S.mod=e.target.value;gMappa();grafici();if(location.hash==='#preannuncio')gPreannuncio()});
 $('periodo').addEventListener('change',gMappa);
 async function cerca(){
   const q=$('cerca').value.trim();if(!q)return;$('risultati').textContent='Cerco…';
