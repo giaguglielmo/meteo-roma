@@ -63,6 +63,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 .map-label{background:#fff;border:1px solid #777;border-radius:6px;padding:2px 5px;box-shadow:0 1px 4px #0003;font:700 12px "Libre Franklin",sans-serif;white-space:nowrap}
 .map-label .wx{font-size:17px;margin-right:3px}.wave-dir{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:5px}.wave-dir span{padding:5px 8px;background:#f2f5f9;border-radius:5px}
 @media(max-width:600px){#mappa{height:430px}.muni-info{font-size:14px}}
+.time-nav{display:flex;gap:5px;align-items:end}.time-nav button{min-width:44px;padding:8px 12px}.ctrl label[hidden],.ctrl .time-nav[hidden]{display:none!important}
 
 </style>
 </head>
@@ -90,8 +91,9 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   <h2>Mappa dei municipi</h2>
   <div class="ctrl" style="margin-top:4px">
     <label>Visualizzazione<select id="map-layer"><option value="weather">Meteo</option><option value="rain">Precipitazioni cumulate</option><option value="temp">Temperatura</option><option value="wind">Vento</option></select></label>
-    <label id="rain-hours-wrap" hidden>Finestra cumulata<select id="rain-hours"><option value="1">1 ora</option><option value="3">3 ore</option><option value="6" selected>6 ore</option><option value="12">12 ore</option><option value="24">24 ore</option><option value="48">48 ore</option></select></label>
-    <label>Ora di riferimento<select id="map-time"><option>Caricamento…</option></select></label>
+    <label id="rain-hours-wrap" hidden>Finestra cumulata (inizio–fine)<select id="rain-hours"><option value="">Caricamento…</option></select></label>
+    <label id="map-time-wrap">Ora di riferimento<select id="map-time"><option>Caricamento…</option></select></label>
+    <div class="time-nav" aria-label="Navigazione temporale"><button type="button" id="map-time-prev" title="Ora precedente" aria-label="Ora precedente">◀</button><button type="button" id="map-time-next" title="Ora successiva" aria-label="Ora successiva">▶</button></div>
     <label>Modello mappa<select id="map-model"><option value="italia_meteo_arpae_icon_2i">ICON-2I</option><option value="icon_eu">ICON-EU</option></select></label>
   </div>
   <p class="nota" id="map-range-note">Seleziona un municipio per consultarne i dettagli.</p>
@@ -307,27 +309,32 @@ function grafici(){
 let MAP=null,STRATO=null,MARK=null;
 const MAP_VARS='precipitation,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m';
 function mapTimes(){const D=S.dati[$('map-model').value],h=D?.mapCel?.[0],T=h?.time||[];return T}
-function selectedMapTime(){const T=mapTimes(),i=+$('map-time').value;return{T,i,time:T[i]||T[Math.min(T.length-1,48)]||null}}
+function selectedMapTime(){const T=mapTimes(),i=$('map-layer').value==='rain'?selectedRainWindow().end:+$('map-time').value;return{T,i,time:T[i]||T[Math.min(T.length-1,48)]||null}}
+function selectedRainWindow(){const raw=$('rain-hours').value.split(':').map(Number);return{start:raw[0],end:raw[1],duration:raw[1]-raw[0]}}
 function oraTesto(t){if(!t)return'ora non disponibile';return new Date(t.replace(' ','T')).toLocaleString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
-function aggiornaOreMappa(){const T=mapTimes(),sel=$('map-time');if(!T.length){sel.innerHTML='<option value="">Dati orari non disponibili</option>';return}
+function aggiornaOreMappa(){const T=mapTimes(),sel=$('map-time'),rain=$('rain-hours');if(!T.length){sel.innerHTML='<option value="">Dati orari non disponibili</option>';rain.innerHTML='<option value="">Dati orari non disponibili</option>';return}
   const now=Date.now(),idxNow=T.reduce((best,t,i)=>Math.abs(new Date(t.replace(' ','T')).getTime()-now)<Math.abs(new Date(T[best].replace(' ','T')).getTime()-now)?i:best,0);
   sel.innerHTML=T.map((t,i)=>`<option value="${i}" ${i===idxNow?'selected':''}>${oraTesto(t)}</option>`).join('');
+  const durations=[1,3,6,12,24,48],options=[];
+  durations.forEach(n=>{for(let end=n;end<T.length;end++){const start=end-n;options.push({start,end,n,label:`${oraTesto(T[start])} – ${oraTesto(T[end])} (${n} h)`})}});
+  rain.innerHTML=options.map(o=>`<option value="${o.start}:${o.end}" ${o.n===6&&o.end===idxNow?'selected':''}>${o.label}</option>`).join('');
+  if(!rain.value&&options.length){const preferred=options.filter(o=>o.n===6).at(-1)||options.at(-1);rain.value=`${preferred.start}:${preferred.end}`}
 }
 function valoriMappa(i){
   const D=S.dati[$('map-model').value],cel=D?.mapCel?.filter((_,k)=>D.A[k]===i)||[],{T, i:ti,time}=selectedMapTime(),layer=$('map-layer').value;
   if(!cel.length||ti<0)return{value:NaN,label:'non disponibile',time};
   const at=k=>cel.map(h=>h[k]?.[ti]).filter(Number.isFinite);
   if(layer==='rain'){
-    const n=+$('rain-hours').value,vals=cel.map(h=>{let z=0,c=0;for(let q=ti-n+1;q<=ti;q++){const v=h.precipitation?.[q];if(Number.isFinite(v)){z+=v;c++}}return c===n?z:NaN}).filter(Number.isFinite);
-    const v=med(vals),from=T[Math.max(0,ti-n)];return{value:v,label:`${fmt(v)} mm`,from,time,window:n};
+    const w=selectedRainWindow(),vals=cel.map(h=>{let z=0,c=0;for(let q=w.start+1;q<=w.end;q++){const v=h.precipitation?.[q];if(Number.isFinite(v)){z+=v;c++}}return c===w.duration?z:NaN}).filter(Number.isFinite);
+    const v=med(vals),from=T[w.start],to=T[w.end];return{value:v,label:`${fmt(v)} mm`,from,time:to,window:w.duration,start:w.start,end:w.end};
   }
-  if(layer==='temp'){const v=med(at('temperature_2m'));return{value:v,label:`${fmt(v)} °C`,time}}
+  if(layer==='temp'){const v=med(at('temperature_2m'));return{value:v,label:`${fmt(v,0)} °C`,time}}
   if(layer==='wind'){
     const sp=med(at('wind_speed_10m')),dirs=cel.map(h=>h.wind_direction_10m?.[ti]).filter(Number.isFinite),u=dirs.reduce((a,d)=>a+Math.sin(d*Math.PI/180),0),v=dirs.reduce((a,d)=>a+Math.cos(d*Math.PI/180),0),dir=dirs.length?(Math.atan2(u,v)*180/Math.PI+360)%360:NaN;
     return{value:sp,dir,label:`${fmt(sp,0)} km/h · ${Number.isFinite(dir)?Math.round(dir)+'°':'–'}`,time};
   }
   const codes=at('weather_code'),code=codes.length?codes.sort((a,b)=>codes.filter(x=>x===b).length-codes.filter(x=>x===a).length)[0]:NaN,temp=med(at('temperature_2m'));
-  return{value:temp,code,label:`${iconaMeteo(code)} ${fmt(temp)} °C`,time};
+  return{value:temp,code,label:`${iconaMeteo(code)} ${fmt(temp,0)} °C`,time};
 }
 function iconaMeteo(c){if(!Number.isFinite(c))return'🌡️';if(c===0)return'☀️';if(c<=2)return'🌤️';if(c===3)return'☁️';if(c<=48)return'🌫️';if(c<=67||c>=80&&c<=82)return'🌧️';if(c<=77)return'🌨️';if(c>=95)return'⛈️';return'🌦️'}
 function coloreLayer(v){const l=$('map-layer').value;if(!Number.isFinite(v))return'#eeeeee';
@@ -344,13 +351,13 @@ function legendaMappa(){const l=$('map-layer').value;let C=[];
 }
 function aggiornaInfoMun(){const el=$('muni-info');if(S.sel.tipo!=='mun'){el.textContent='Punto selezionato: '+S.sel.nome;return}
   const i=S.sel.i,m=MUNICIPI[i],v=valoriMappa(i),D=S.dati[$('map-model').value],cel=D?.mapCel?.filter((_,k)=>D.A[k]===i)||[],{i:ti,time}=selectedMapTime();
-  const rain=valoriMappa(i);const n=+$('rain-hours').value;let cumulata=rain;
+  const rain=valoriMappa(i);const n=selectedRainWindow().duration;let cumulata=rain;
   const temp=med(cel.map(h=>h.temperature_2m?.[ti]).filter(Number.isFinite)),wind=med(cel.map(h=>h.wind_speed_10m?.[ti]).filter(Number.isFinite));
   const dirs=cel.map(h=>h.wind_direction_10m?.[ti]).filter(Number.isFinite),du=dirs.reduce((a,d)=>a+Math.sin(d*Math.PI/180),0),dv=dirs.reduce((a,d)=>a+Math.cos(d*Math.PI/180),0),dir=dirs.length?(Math.atan2(du,dv)*180/Math.PI+360)%360:NaN;
   const labelRain=(()=>{const old=$('map-layer').value;$('map-layer').value='rain';const x=valoriMappa(i);$('map-layer').value=old;return x})();
   const wx=(()=>{const old=$('map-layer').value;$('map-layer').value='weather';const x=valoriMappa(i);$('map-layer').value=old;return x})();
-  const fmtRange=labelRain.from?`${oraTesto(labelRain.from)} – ${oraTesto(time)}`:'intervallo non disponibile';
-  el.innerHTML=`<strong>${esc(etich(i))}</strong> · ${oraTesto(time)} <div class="muni-grid"><div class="muni-kpi"><small>Meteo</small><b>${wx.label}</b></div><div class="muni-kpi"><small>Temperatura</small><b>${fmt(temp)} °C</b></div><div class="muni-kpi"><small>Vento medio</small><b>${fmt(wind,0)} km/h</b><small>Direzione ${fmt(dir,0)}°</small></div><div class="muni-kpi"><small>Pioggia · ultime ${n} h</small><b>${fmt(labelRain.value)} mm</b><small>${fmtRange}</small></div></div>`;
+  const fmtRange=labelRain.from?`${oraTesto(labelRain.from)} – ${oraTesto(labelRain.time)}`:'intervallo non disponibile';
+  el.innerHTML=`<strong>${esc(etich(i))}</strong> · ${oraTesto(time)} <div class="muni-grid"><div class="muni-kpi"><small>Meteo</small><b>${wx.label}</b></div><div class="muni-kpi"><small>Temperatura</small><b>${fmt(temp,0)} °C</b></div><div class="muni-kpi"><small>Vento medio</small><b>${fmt(wind,0)} km/h</b><small>Direzione ${fmt(dir,0)}°</small></div><div class="muni-kpi"><small>Pioggia · intervallo selezionato (${n} h)</small><b>${fmt(labelRain.value)} mm</b><small>${fmtRange}</small></div></div>`;
 }
 function gMappa(){
   if(!window.L){$('mappa').textContent='Mappa non disponibile.';return}
@@ -364,8 +371,10 @@ function gMappa(){
     L.marker(centroide(m),{icon:L.divIcon({className:'',html:`<div class="map-label">${layer==='weather'?'<span class="wx">'+iconaMeteo(v.code)+'</span>':''}${esc(label)}</div>`,iconSize:[90,28],iconAnchor:[45,14]}),interactive:false}).addTo(STRATO);
   });
   if(MARK)MARK.remove();if(S.sel.tipo==='punto')MARK=L.circleMarker([S.sel.lat,S.sel.lon],{radius:8,color:'#111',fillColor:'#f2b400',fillOpacity:1}).addTo(MAP).bindTooltip(S.sel.nome);
-  const n=+$('rain-hours').value,{time}=selectedMapTime();$('rain-hours-wrap').hidden=layer!=='rain';
-  $('map-range-note').textContent=layer==='rain'?`Cumulata del modello nelle ${n} ore precedenti l'ora selezionata · ${oraTesto(time)}. Intervallo: ora di riferimento meno ${n} ore → ora di riferimento. Le precipitazioni sono valori modellistici, non misure pluviometriche.`:`Valori orari del modello ${nomeMod($('map-model').value)} · ${oraTesto(time)}.`;
+  const isRain=layer==='rain',w=isRain?selectedRainWindow():null,{time}=selectedMapTime();
+  $('rain-hours-wrap').hidden=!isRain;$('map-time-wrap').hidden=isRain;
+  $('map-time-prev').title=isRain?'Finestra precedente':'Ora precedente';$('map-time-next').title=isRain?'Finestra successiva':'Ora successiva';
+  $('map-range-note').textContent=isRain?`Cumulata modellistica sull'intervallo selezionato: ${oraTesto(mapTimes()[w.start])} → ${oraTesto(mapTimes()[w.end])} (${w.duration} h). Non sono osservazioni pluviometriche.`:`Valori orari del modello ${nomeMod($('map-model').value)} · ${oraTesto(time)}.`;
   aggiornaInfoMun();
 }
 // ---------- legende e menu ----------
@@ -475,6 +484,16 @@ async function scegliPunto(nome,lat,lon){
 $('muni').addEventListener('change',e=>scegliMun(+e.target.value));
 $('modello').addEventListener('change',e=>{S.mod=e.target.value;$('map-model').value=S.mod;aggiornaRun();gMappa();grafici();if(location.hash==='#preannuncio')gPreannuncio()});
 $('map-layer').addEventListener('change',gMappa);$('rain-hours').addEventListener('change',gMappa);$('map-time').addEventListener('change',gMappa);$('map-model').addEventListener('change',()=>{aggiornaOreMappa();gMappa()});
+function spostaOrario(delta){
+  if($('map-layer').value==='rain'){
+    const T=mapTimes(),w=selectedRainWindow(),end=Math.max(w.duration,Math.min(T.length-1,w.end+delta)),start=end-w.duration,sel=$('rain-hours');
+    const value=`${start}:${end}`;if([...sel.options].some(o=>o.value===value))sel.value=value;
+  }else{
+    const sel=$('map-time'),next=Math.max(0,Math.min(sel.options.length-1,+sel.value+delta));sel.value=String(next);
+  }
+  gMappa();
+}
+$('map-time-prev').addEventListener('click',()=>spostaOrario(-1));$('map-time-next').addEventListener('click',()=>spostaOrario(1));
 let timerRicerca=null,controllerRicerca=null,ultimoQuery='',risultatiRicerca=[];
 async function cerca(q=$('cerca').value.trim()){
   if(q.length<2){$('risultati').innerHTML='';return}
