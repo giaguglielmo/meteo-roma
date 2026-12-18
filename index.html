@@ -239,7 +239,7 @@ const nomeMod=id=>MODELLI.find(m=>m[0]===id)?.[1]||id;
 
 // ---------- mappa ----------
 let MAP=null,STRATO=null,AREA=null;
-function mappaInit(){if(MAP||!window.L)return;MAP=L.map('mappa',{scrollWheelZoom:false});
+function mappaInit(){if(MAP||!window.L)return;MAP=L.map('mappa',{scrollWheelZoom:false}).setView([41.9,12.5],9);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',maxZoom:12}).addTo(MAP)}
 function gMappa(){
   if(!window.L){$('mappa').textContent='Mappa non disponibile (libreria non caricata).';return}
