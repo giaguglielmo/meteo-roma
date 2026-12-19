@@ -6,6 +6,15 @@
 <title>MeteoRoma · previsioni per i municipi di Roma</title>
 <meta name="description" content="Previsioni meteo per i municipi e le vie di Roma: pioggia ora per ora, prossimi giorni, allerte e quando partire per evitare la pioggia.">
 <meta name="theme-color" content="#1f3f78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icone/favicon-32.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MeteoRoma">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Previsioni meteo per i municipi e le vie di Roma, allerte, radar e percorsi.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -227,9 +236,9 @@ label.chk input{min-height:0;width:20px;height:20px}
 .vig-nulla{color:var(--mute);margin:0}
 .vig-testo{margin:16px 0}.vig-testo h4{margin:10px 0 2px}.vig-testo p{margin:4px 0;max-width:80ch}
 @media (max-width:820px){
-  .giorno{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"i n t" "i d d" "i p v";gap:2px 12px}
+  .giorno{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"i n t" "i d d" "i p p" "i v v";gap:2px 12px}
   .giorno .pp,.giorno .vv{white-space:nowrap;font-size:15px}
-  .giorno .nome{grid-area:n}.giorno .ic{grid-area:i}.giorno .desc{grid-area:d}.giorno .tt{grid-area:t;text-align:right}.giorno .pp{grid-area:p}.giorno .vv{grid-area:v;text-align:right}
+  .giorno .nome{grid-area:n}.giorno .ic{grid-area:i}.giorno .desc{grid-area:d}.giorno .tt{grid-area:t;text-align:right}.giorno .pp{grid-area:p}.giorno .vv{grid-area:v;text-align:left}
 }
 @media (max-width:680px){
   body{font-size:16px}
@@ -265,6 +274,20 @@ label.chk input{min-height:0;width:20px;height:20px}
   .rt-form .primario{justify-self:stretch}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.lim-radar i{position:absolute;left:-6px;top:-6px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #1f3f78}.lim-radar span{display:inline-block;transform:translate(-50%,-130%);white-space:nowrap;background:#fff;border:2px solid #1f3f78;border-radius:4px;padding:1px 6px;font:600 12px/1.4 "Titillium Web",sans-serif;color:#1f3f78}
+
+/* app sul telefono */
+.installa{margin-left:auto;order:3;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;background:#fff;color:var(--blu);border:0;border-radius:var(--r);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.installa:hover{background:#fff6d6}.installa:focus-visible{outline:3px solid var(--giallo);outline-offset:2px}
+.installa svg{width:18px;height:18px;flex:none}
+@media (max-width:760px){.barra .marchio{order:1}.installa{order:2;min-height:34px;padding:0 11px;font-size:14px}.barra nav.tabs{order:3;flex-basis:100%}}
+dialog.dlg-app{max-width:min(440px,calc(100vw - 32px));border:0;border-radius:10px;padding:22px 22px 18px;box-shadow:0 12px 40px #0004;color:var(--ink,#1c2430)}
+dialog.dlg-app::backdrop{background:#0b1a3360}
+.dlg-app h2{margin:0 0 10px;font-size:22px}
+.dlg-app ol{margin:0 0 14px;padding-left:22px;line-height:1.45}.dlg-app li{margin:6px 0}
+.dlg-app .simbolo{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+.dlg-app p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.dlg-app .chiudi{display:block;margin-left:auto}
 </style>
 </head>
 <body>
@@ -279,6 +302,7 @@ label.chk input{min-height:0;width:20px;height:20px}
       <a href="#dettagli" id="tab-det">Mappe e grafici</a>
       <a href="#preannuncio" id="tab-pre">Preannuncio</a>
     </nav>
+    <button type="button" class="installa" id="installa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Installa l'app</button>
   </div>
 </header>
 
@@ -495,6 +519,7 @@ label.chk input{min-height:0;width:20px;height:20px}
 {
 // ================= IMPOSTAZIONI =================
 const MUNICIPI=[["I","Municipio Roma I",[[[12.44,41.934],[12.447,41.927],[12.45,41.919],[12.449,41.918],[12.451,41.918],[12.442,41.903],[12.445,41.901],[12.451,41.906],[12.458,41.906],[12.456,41.903],[12.458,41.902],[12.454,41.901],[12.458,41.899],[12.461,41.884],[12.464,41.883],[12.475,41.883],[12.47,41.879],[12.472,41.873],[12.48,41.876],[12.483,41.873],[12.502,41.871],[12.504,41.875],[12.499,41.882],[12.519,41.889],[12.515,41.891],[12.504,41.908],[12.495,41.911],[12.485,41.908],[12.481,41.913],[12.472,41.911],[12.47,41.921],[12.458,41.926],[12.456,41.932],[12.453,41.933],[12.445,41.932],[12.443,41.935],[12.44,41.934]]]],["II","Municipio Roma II",[[[12.46,41.927],[12.462,41.924],[12.47,41.921],[12.472,41.911],[12.481,41.913],[12.485,41.908],[12.499,41.911],[12.504,41.908],[12.51,41.897],[12.516,41.893],[12.528,41.894],[12.533,41.905],[12.527,41.919],[12.528,41.929],[12.521,41.934],[12.521,41.939],[12.513,41.943],[12.506,41.939],[12.5,41.943],[12.487,41.941],[12.487,41.935],[12.485,41.933],[12.478,41.936],[12.467,41.936],[12.461,41.932],[12.46,41.927]]]],["III","Municipio Roma III",[[[12.489,41.957],[12.502,41.947],[12.5,41.943],[12.502,41.941],[12.507,41.939],[12.513,41.943],[12.521,41.939],[12.521,41.934],[12.529,41.927],[12.534,41.929],[12.542,41.927],[12.543,41.93],[12.539,41.932],[12.541,41.938],[12.568,41.947],[12.579,41.957],[12.613,41.972],[12.619,41.99],[12.602,41.996],[12.596,42.001],[12.604,42.004],[12.603,42.01],[12.609,42.012],[12.608,42.015],[12.604,42.015],[12.603,42.02],[12.613,42.02],[12.615,42.029],[12.608,42.031],[12.583,42.046],[12.58,42.055],[12.571,42.058],[12.567,42.062],[12.567,42.065],[12.563,42.068],[12.563,42.077],[12.546,42.072],[12.54,42.056],[12.555,42.053],[12.556,42.049],[12.548,42.045],[12.54,42.05],[12.534,42.046],[12.517,42.041],[12.522,42.031],[12.512,42.032],[12.521,42.023],[12.519,42.016],[12.515,42.011],[12.505,42.007],[12.514,42.002],[12.516,41.998],[12.512,41.994],[12.498,41.995],[12.496,41.992],[12.506,41.98],[12.495,41.968],[12.505,41.964],[12.501,41.96],[12.49,41.96],[12.489,41.957]]]],["IV","Municipio Roma IV",[[[12.527,41.922],[12.534,41.906],[12.528,41.894],[12.584,41.905],[12.582,41.91],[12.6,41.915],[12.593,41.921],[12.597,41.923],[12.602,41.918],[12.602,41.923],[12.615,41.926],[12.616,41.923],[12.62,41.922],[12.618,41.92],[12.621,41.918],[12.624,41.923],[12.63,41.92],[12.633,41.922],[12.639,41.92],[12.644,41.923],[12.653,41.922],[12.656,41.92],[12.665,41.923],[12.666,41.926],[12.661,41.928],[12.661,41.929],[12.668,41.928],[12.662,41.932],[12.656,41.931],[12.654,41.935],[12.656,41.942],[12.645,41.942],[12.646,41.948],[12.643,41.949],[12.642,41.952],[12.643,41.957],[12.624,41.96],[12.62,41.963],[12.62,41.967],[12.614,41.971],[12.58,41.957],[12.568,41.947],[12.541,41.938],[12.539,41.932],[12.543,41.931],[12.543,41.928],[12.53,41.927],[12.528,41.929],[12.527,41.922]]]],["V","Municipio Roma V",[[[12.514,41.893],[12.534,41.881],[12.544,41.865],[12.547,41.864],[12.55,41.867],[12.569,41.862],[12.568,41.867],[12.57,41.874],[12.588,41.868],[12.59,41.873],[12.602,41.877],[12.607,41.876],[12.615,41.892],[12.616,41.904],[12.64,41.911],[12.634,41.914],[12.635,41.921],[12.63,41.92],[12.624,41.923],[12.621,41.918],[12.618,41.92],[12.62,41.922],[12.616,41.923],[12.615,41.926],[12.602,41.923],[12.602,41.918],[12.597,41.923],[12.593,41.921],[12.6,41.915],[12.582,41.91],[12.584,41.905],[12.514,41.893]]]],["VI","Municipio Roma VI",[[[12.59,41.873],[12.586,41.857],[12.653,41.833],[12.65,41.84],[12.651,41.85],[12.66,41.841],[12.663,41.841],[12.662,41.843],[12.664,41.844],[12.654,41.852],[12.659,41.853],[12.665,41.852],[12.669,41.848],[12.676,41.852],[12.683,41.849],[12.683,41.839],[12.686,41.844],[12.688,41.839],[12.691,41.84],[12.69,41.843],[12.687,41.844],[12.686,41.846],[12.693,41.845],[12.696,41.838],[12.697,41.843],[12.702,41.843],[12.706,41.839],[12.707,41.834],[12.717,41.841],[12.718,41.838],[12.724,41.837],[12.727,41.828],[12.734,41.829],[12.743,41.831],[12.74,41.834],[12.738,41.843],[12.734,41.847],[12.727,41.85],[12.727,41.852],[12.721,41.856],[12.719,41.859],[12.715,41.859],[12.706,41.865],[12.697,41.891],[12.728,41.886],[12.737,41.893],[12.736,41.899],[12.741,41.898],[12.776,41.912],[12.784,41.906],[12.802,41.9],[12.819,41.883],[12.839,41.872],[12.842,41.868],[12.846,41.867],[12.847,41.873],[12.856,41.873],[12.843,41.879],[12.851,41.886],[12.844,41.889],[12.845,41.891],[12.843,41.893],[12.829,41.891],[12.796,41.905],[12.8,41.91],[12.807,41.909],[12.806,41.917],[12.78,41.924],[12.772,41.929],[12.769,41.926],[12.762,41.927],[12.754,41.922],[12.746,41.929],[12.736,41.933],[12.73,41.933],[12.727,41.928],[12.719,41.931],[12.717,41.93],[12.71,41.933],[12.707,41.932],[12.7,41.938],[12.692,41.933],[12.691,41.936],[12.687,41.936],[12.683,41.931],[12.675,41.933],[12.672,41.931],[12.672,41.928],[12.67,41.926],[12.661,41.929],[12.666,41.926],[12.666,41.923],[12.657,41.92],[12.644,41.923],[12.64,41.92],[12.635,41.921],[12.634,41.914],[12.64,41.911],[12.616,41.904],[12.615,41.892],[12.607,41.876],[12.602,41.877],[12.59,41.873]]]],["VII","Municipio Roma VII",[[[12.499,41.882],[12.504,41.875],[12.502,41.874],[12.502,41.869],[12.532,41.865],[12.538,41.856],[12.549,41.851],[12.549,41.847],[12.546,41.848],[12.539,41.845],[12.54,41.839],[12.546,41.84],[12.551,41.836],[12.596,41.789],[12.598,41.791],[12.594,41.793],[12.599,41.797],[12.594,41.8],[12.588,41.809],[12.593,41.812],[12.584,41.82],[12.586,41.822],[12.591,41.821],[12.605,41.808],[12.612,41.808],[12.617,41.805],[12.62,41.808],[12.623,41.805],[12.623,41.808],[12.629,41.807],[12.638,41.796],[12.643,41.798],[12.642,41.796],[12.645,41.797],[12.645,41.794],[12.653,41.792],[12.653,41.796],[12.637,41.804],[12.638,41.81],[12.626,41.821],[12.631,41.824],[12.629,41.826],[12.631,41.829],[12.652,41.816],[12.659,41.818],[12.661,41.818],[12.658,41.824],[12.647,41.825],[12.639,41.831],[12.645,41.834],[12.653,41.832],[12.653,41.833],[12.586,41.857],[12.587,41.869],[12.578,41.872],[12.57,41.874],[12.568,41.867],[12.569,41.862],[12.55,41.867],[12.547,41.864],[12.544,41.865],[12.534,41.881],[12.515,41.893],[12.519,41.889],[12.518,41.888],[12.499,41.882]]]],["VIII","Municipio Roma VIII",[[[12.461,41.854],[12.471,41.847],[12.479,41.846],[12.481,41.834],[12.479,41.828],[12.487,41.826],[12.518,41.827],[12.523,41.815],[12.536,41.803],[12.535,41.796],[12.544,41.79],[12.558,41.787],[12.562,41.782],[12.567,41.782],[12.577,41.778],[12.583,41.771],[12.588,41.772],[12.59,41.784],[12.596,41.789],[12.551,41.836],[12.546,41.84],[12.54,41.839],[12.539,41.845],[12.546,41.848],[12.549,41.847],[12.55,41.849],[12.538,41.856],[12.532,41.865],[12.483,41.873],[12.48,41.876],[12.472,41.873],[12.477,41.863],[12.462,41.859],[12.461,41.854]]]],["IX","Municipio Roma IX",[[[12.389,41.796],[12.398,41.796],[12.4,41.789],[12.409,41.782],[12.417,41.78],[12.421,41.781],[12.439,41.771],[12.437,41.768],[12.438,41.76],[12.435,41.755],[12.437,41.749],[12.431,41.74],[12.43,41.72],[12.423,41.712],[12.452,41.682],[12.467,41.688],[12.489,41.69],[12.495,41.694],[12.509,41.686],[12.525,41.696],[12.536,41.698],[12.536,41.7],[12.539,41.701],[12.551,41.711],[12.568,41.712],[12.575,41.714],[12.586,41.699],[12.6,41.69],[12.603,41.691],[12.601,41.693],[12.605,41.698],[12.603,41.701],[12.613,41.709],[12.605,41.707],[12.603,41.712],[12.599,41.716],[12.601,41.717],[12.6,41.72],[12.593,41.721],[12.59,41.727],[12.597,41.726],[12.596,41.73],[12.593,41.733],[12.596,41.733],[12.6,41.739],[12.585,41.74],[12.59,41.749],[12.583,41.753],[12.595,41.755],[12.597,41.759],[12.584,41.759],[12.588,41.772],[12.583,41.771],[12.577,41.778],[12.567,41.782],[12.562,41.782],[12.558,41.787],[12.544,41.79],[12.535,41.796],[12.536,41.803],[12.523,41.815],[12.518,41.827],[12.487,41.826],[12.479,41.828],[12.481,41.834],[12.479,41.846],[12.471,41.847],[12.464,41.844],[12.452,41.833],[12.44,41.826],[12.436,41.826],[12.429,41.833],[12.424,41.833],[12.421,41.829],[12.421,41.819],[12.416,41.801],[12.41,41.798],[12.398,41.799],[12.389,41.796]]]],["X","Municipio Roma X",[[[12.234,41.74],[12.245,41.736],[12.246,41.738],[12.242,41.738],[12.241,41.739],[12.252,41.737],[12.246,41.737],[12.246,41.736],[12.254,41.737],[12.316,41.714],[12.371,41.686],[12.416,41.656],[12.451,41.682],[12.423,41.712],[12.43,41.72],[12.431,41.74],[12.437,41.749],[12.435,41.755],[12.438,41.76],[12.437,41.768],[12.439,41.771],[12.421,41.781],[12.417,41.78],[12.409,41.782],[12.4,41.789],[12.399,41.795],[12.396,41.796],[12.386,41.796],[12.366,41.803],[12.353,41.803],[12.344,41.806],[12.341,41.798],[12.338,41.796],[12.306,41.797],[12.298,41.79],[12.286,41.789],[12.28,41.782],[12.279,41.765],[12.286,41.756],[12.252,41.744],[12.234,41.74]]]],["XI","Municipio Roma XI",[[[12.283,41.837],[12.307,41.812],[12.307,41.809],[12.317,41.798],[12.339,41.796],[12.344,41.806],[12.353,41.803],[12.366,41.803],[12.386,41.796],[12.398,41.799],[12.41,41.798],[12.416,41.801],[12.422,41.831],[12.428,41.833],[12.438,41.826],[12.449,41.831],[12.464,41.844],[12.471,41.847],[12.461,41.853],[12.462,41.859],[12.473,41.861],[12.477,41.864],[12.472,41.873],[12.464,41.872],[12.461,41.87],[12.462,41.866],[12.441,41.853],[12.435,41.852],[12.435,41.858],[12.423,41.866],[12.421,41.862],[12.411,41.866],[12.402,41.859],[12.363,41.849],[12.356,41.844],[12.345,41.847],[12.339,41.843],[12.334,41.843],[12.332,41.847],[12.324,41.847],[12.321,41.852],[12.317,41.853],[12.298,41.847],[12.283,41.837]]]],["XII","Municipio Roma XII",[[[12.237,41.885],[12.239,41.881],[12.251,41.875],[12.262,41.864],[12.265,41.853],[12.283,41.837],[12.298,41.847],[12.317,41.853],[12.321,41.852],[12.324,41.847],[12.332,41.847],[12.334,41.843],[12.339,41.843],[12.345,41.847],[12.356,41.844],[12.363,41.849],[12.402,41.859],[12.411,41.866],[12.421,41.862],[12.423,41.866],[12.435,41.858],[12.435,41.852],[12.441,41.853],[12.462,41.866],[12.462,41.871],[12.472,41.873],[12.47,41.879],[12.475,41.883],[12.464,41.883],[12.461,41.884],[12.461,41.889],[12.457,41.887],[12.43,41.891],[12.422,41.889],[12.409,41.889],[12.395,41.884],[12.386,41.886],[12.378,41.883],[12.368,41.888],[12.357,41.882],[12.348,41.882],[12.303,41.889],[12.29,41.895],[12.278,41.898],[12.262,41.908],[12.256,41.896],[12.248,41.891],[12.241,41.889],[12.237,41.885]]]],["XIII","Municipio Roma XIII",[[[12.262,41.908],[12.278,41.898],[12.29,41.895],[12.303,41.889],[12.348,41.882],[12.357,41.882],[12.369,41.888],[12.378,41.883],[12.386,41.886],[12.396,41.884],[12.409,41.889],[12.422,41.889],[12.429,41.891],[12.457,41.887],[12.461,41.889],[12.457,41.9],[12.445,41.901],[12.436,41.907],[12.433,41.905],[12.425,41.905],[12.423,41.916],[12.419,41.913],[12.416,41.907],[12.41,41.904],[12.405,41.909],[12.41,41.914],[12.408,41.916],[12.41,41.92],[12.391,41.918],[12.39,41.929],[12.371,41.929],[12.363,41.925],[12.357,41.929],[12.347,41.928],[12.34,41.934],[12.318,41.936],[12.317,41.946],[12.313,41.952],[12.314,41.963],[12.308,41.962],[12.307,41.964],[12.301,41.961],[12.297,41.948],[12.293,41.942],[12.272,41.926],[12.262,41.908]]]],["XIV","Municipio Roma XIV",[[[12.243,42.017],[12.244,42.009],[12.243,41.999],[12.252,41.979],[12.249,41.973],[12.255,41.973],[12.264,41.976],[12.264,41.971],[12.269,41.967],[12.283,41.969],[12.289,41.964],[12.294,41.966],[12.297,41.964],[12.307,41.964],[12.308,41.962],[12.314,41.963],[12.313,41.952],[12.317,41.946],[12.318,41.936],[12.34,41.934],[12.347,41.928],[12.357,41.929],[12.363,41.925],[12.371,41.929],[12.39,41.929],[12.391,41.918],[12.41,41.92],[12.408,41.916],[12.41,41.914],[12.405,41.909],[12.41,41.904],[12.416,41.907],[12.419,41.913],[12.423,41.916],[12.425,41.905],[12.433,41.905],[12.436,41.907],[12.442,41.903],[12.45,41.915],[12.451,41.918],[12.449,41.918],[12.45,41.919],[12.447,41.927],[12.44,41.934],[12.443,41.935],[12.442,41.941],[12.437,41.947],[12.439,41.951],[12.448,41.958],[12.421,41.974],[12.408,41.97],[12.408,41.981],[12.402,41.987],[12.391,41.993],[12.389,41.997],[12.383,41.998],[12.377,42.008],[12.369,42.01],[12.361,42.017],[12.352,42.019],[12.345,42.023],[12.343,42.03],[12.338,42.035],[12.33,42.037],[12.311,42.037],[12.3,42.031],[12.294,42.031],[12.263,42.039],[12.261,42.026],[12.264,42.018],[12.243,42.017]]]],["XV","Municipio Roma XV",[[[12.26,42.053],[12.263,42.039],[12.281,42.033],[12.3,42.031],[12.31,42.036],[12.322,42.038],[12.338,42.035],[12.343,42.03],[12.345,42.023],[12.352,42.019],[12.361,42.017],[12.369,42.01],[12.377,42.008],[12.383,41.998],[12.389,41.997],[12.391,41.993],[12.402,41.987],[12.408,41.981],[12.408,41.97],[12.421,41.974],[12.448,41.958],[12.439,41.951],[12.437,41.947],[12.442,41.941],[12.444,41.932],[12.453,41.933],[12.458,41.926],[12.466,41.935],[12.477,41.937],[12.485,41.933],[12.487,41.935],[12.487,41.941],[12.502,41.944],[12.502,41.947],[12.491,41.954],[12.489,41.958],[12.49,41.96],[12.501,41.96],[12.505,41.964],[12.495,41.968],[12.506,41.98],[12.496,41.992],[12.498,41.995],[12.512,41.994],[12.516,41.998],[12.514,42.002],[12.505,42.007],[12.515,42.011],[12.519,42.016],[12.521,42.023],[12.512,42.032],[12.522,42.031],[12.517,42.041],[12.534,42.046],[12.54,42.05],[12.545,42.045],[12.549,42.044],[12.557,42.05],[12.555,42.053],[12.54,42.056],[12.545,42.071],[12.548,42.073],[12.544,42.077],[12.535,42.071],[12.534,42.066],[12.526,42.072],[12.523,42.067],[12.508,42.07],[12.496,42.066],[12.495,42.053],[12.493,42.065],[12.487,42.069],[12.486,42.075],[12.484,42.077],[12.477,42.076],[12.475,42.075],[12.476,42.072],[12.483,42.063],[12.48,42.061],[12.463,42.061],[12.453,42.059],[12.457,42.052],[12.452,42.042],[12.446,42.046],[12.429,42.045],[12.428,42.052],[12.422,42.055],[12.414,42.053],[12.408,42.059],[12.404,42.059],[12.411,42.053],[12.414,42.043],[12.419,42.038],[12.425,42.037],[12.424,42.035],[12.429,42.03],[12.428,42.025],[12.424,42.026],[12.423,42.031],[12.406,42.033],[12.404,42.036],[12.392,42.04],[12.391,42.045],[12.382,42.056],[12.373,42.055],[12.373,42.08],[12.381,42.081],[12.385,42.083],[12.385,42.085],[12.391,42.086],[12.393,42.091],[12.391,42.095],[12.376,42.101],[12.371,42.1],[12.368,42.097],[12.363,42.099],[12.359,42.098],[12.357,42.101],[12.344,42.104],[12.341,42.101],[12.34,42.095],[12.334,42.093],[12.328,42.088],[12.321,42.09],[12.321,42.088],[12.317,42.086],[12.322,42.075],[12.315,42.07],[12.311,42.062],[12.308,42.059],[12.294,42.06],[12.297,42.054],[12.276,42.062],[12.261,42.06],[12.263,42.056],[12.26,42.053]],[[12.28,42.119],[12.281,42.112],[12.285,42.11],[12.29,42.115],[12.293,42.111],[12.302,42.113],[12.303,42.107],[12.307,42.104],[12.317,42.115],[12.335,42.113],[12.338,42.125],[12.328,42.126],[12.326,42.129],[12.321,42.13],[12.321,42.135],[12.319,42.137],[12.317,42.136],[12.307,42.141],[12.301,42.135],[12.3,42.137],[12.296,42.135],[12.293,42.138],[12.285,42.136],[12.284,42.124],[12.28,42.119]]]]];
+
 const NOMI={I:'Centro Storico',II:'Parioli, Nomentano',III:'Montesacro',IV:'Tiburtino',V:'Prenestino, Centocelle',VI:'Torri',VII:'Appio, Tuscolano',VIII:'Ostiense, Garbatella',IX:'EUR',X:'Ostia, Acilia',XI:'Portuense, Magliana',XII:'Monteverde',XIII:'Aurelio',XIV:'Monte Mario',XV:'Cassia, Flaminia'};
 const CLASSI=[[1,'#e6e6e6','residue (< 1 mm)'],[5,'#9ccbee','deboli (1–5 mm)'],[20,'#3d8bd6','moderate (5–20 mm)'],[40,'#123f8c','forti (20–40 mm)'],[1e9,'#6a1b9a','molto forti (> 40 mm)']];
 // Scala Beaufort (km/h): [limite superiore escluso, colore, nome]
@@ -1599,7 +1624,7 @@ async function caricaRadar(){
   return RAD;
 }
 const radarFresco=()=>RAD.ok&&Date.now()-RAD.t<25*6e4;
-const intensRad=v=>v>=10?'molto forte':v>=4?'forte':v>=1?'moderata':'debole';
+const intensRad=v=>v>=10?'molto forti':v>=4?'forti':v>=1?'moderate':'deboli';
 const COL_RAD=[[.3,'#b5e3ff'],[1,'#6cc3f5'],[2,'#2f8fe0'],[4,'#1fb35a'],[7,'#f6d32b'],[12,'#f39a1c'],[20,'#e3412b'],[40,'#b2208f']];
 const COL_VMI=[[15,'#b5e3ff'],[20,'#6cc3f5'],[25,'#2f8fe0'],[30,'#1fb35a'],[35,'#9bd93b'],[40,'#f6d32b'],[45,'#f39a1c'],[50,'#e3412b'],[55,'#b2208f']];
 const coloreRad=(v,p='SRI')=>{const C=p==='VMI'?COL_VMI:COL_RAD;let c=null;for(const x of C)if(v>=x[0])c=x[1];return c};
@@ -1612,9 +1637,9 @@ function renderRadarHome(){
   const[lat,lon]=puntoSelezione(),lead=Array.from({length:13},(_,k)=>k*5),N=lead.map(L=>RAD.moto||L===0?radarIn(lat,lon,L,2):NaN);
   const ora=N[0],arr=N.findIndex(v=>v>=.3),fine=N.findIndex(v=>v<.3);
   let f;
-  if(ora>=.3)f=`Il radar vede pioggia ${intensRad(ora)} qui adesso.`+(RAD.moto&&fine>0?` Dovrebbe smettere tra circa ${lead[fine]} minuti.`:RAD.moto?' Continuerà probabilmente per tutta la prossima ora.':'');
-  else if(arr>0)f=`Pioggia in arrivo tra circa ${lead[arr]} minuti, di intensità ${intensRad(Math.max(...N.filter(Number.isFinite)))}.`;
-  else{const v=pioggiaVicina(lat,lon);f=v?`Nessuna pioggia in arrivo nella prossima ora. Le piogge più vicine sono a circa ${Math.round(v.km/5)*5} km verso ${dir8(v.dir)}.`:'Il radar non vede pioggia nel raggio di 75 km.'}
+  if(ora>=.3)f=`Il radar vede precipitazioni ${intensRad(ora)} qui adesso.`+(RAD.moto&&fine>0?` Dovrebbe smettere tra circa ${lead[fine]} minuti.`:RAD.moto?' Continuerà probabilmente per tutta la prossima ora.':'');
+  else if(arr>0)f=`Precipitazioni in arrivo tra circa ${lead[arr]} minuti, ${intensRad(Math.max(...N.filter(Number.isFinite)))}.`;
+  else{const v=pioggiaVicina(lat,lon);f=v?`Nessuna precipitazione in arrivo nella prossima ora. Le più vicine sono a circa ${Math.round(v.km/5)*5} km verso ${dir8(v.dir)}.`:'Il radar non vede precipitazioni nel raggio di 75 km.'}
   const lv=lampiVicini(lat,lon,30);
   if(lv.length)f+=` ${lv.length===1?'Un fulmine':lv.length+' fulmini'} entro 30 km negli ultimi 30 minuti.`;
   $('h-radar-frase').textContent=f;
@@ -1622,8 +1647,8 @@ function renderRadarHome(){
   if(S.fraseModello){
     const nt=elevazioneSole(new Date())<-.833,ico=c=>{$('h-ora').innerHTML=`${iconaMeteo(c,nt,64)}<div><span class="gradi">${fmt(S.oraTemp,0)}°</span><small>${esc(descrMeteo(c))}</small></div>`};
     if(S.oraHTML==null)S.oraHTML=$('h-ora').innerHTML;
-    if(ora>=.3&&!S.modelloPiove){$('h-frase').textContent=`Pioggia ${intensRad(ora)} in corso, secondo il radar.`;ico(ora>=4?65:ora>=1?63:61)}
-    else if(ora<.3&&S.modelloPiove){$('h-frase').textContent='Ora non piove.'+(arr>0?` Pioggia in arrivo tra circa ${lead[arr]} minuti.`:' Il radar non vede pioggia in arrivo nella prossima ora.');ico(3)}
+    if(ora>=.3&&!S.modelloPiove){$('h-frase').textContent=`Precipitazioni ${intensRad(ora)} in corso, secondo il radar.`;ico(ora>=4?65:ora>=1?63:61)}
+    else if(ora<.3&&S.modelloPiove){$('h-frase').textContent='Ora non piove.'+(arr>0?` Precipitazioni in arrivo tra circa ${lead[arr]} minuti.`:' Il radar non vede precipitazioni in arrivo nella prossima ora.');ico(3)}
     else{$('h-frase').textContent=S.fraseModello;$('h-ora').innerHTML=S.oraHTML}
   }
   $('h-radar-ora').textContent=`Radar delle ${hm(new Date(RAD.t))}`;
@@ -1682,23 +1707,30 @@ function initRadarUI(){
   setInterval(()=>{if(document.visibilityState==='visible')caricaRadar()},5*6e4);
 }
 // percorso: cosa succede partendo adesso, secondo il radar
+const quando=m=>m<8?'subito dopo la partenza':`dopo circa ${Math.max(10,Math.round(m/5)*5)} minuti di viaggio`;
 function radarPercorso(){
   const box=$('rt-radar');
   const t0=new Date($('rt-ora').value),vicino=!Number.isFinite(t0.getTime())||Math.abs(t0-Date.now())<20*6e4;
   if(!radarFresco()||!RT.route||!vicino){box.hidden=true;return}
-  box.hidden=false;
-  const N=RT.punti.length,D=RT.route.dur/60,attese=[0,5,10,15,20,30,45],agg=(Date.now()-RAD.t)/6e4;
-  const R=attese.map(a=>{let tot=0,mx=0,ok=true;const seg=[];for(let i=0;i<N;i++){const L=agg+a+(i+.5)/N*D;if(L>70||(!RAD.moto&&L>15)){ok=false;break}const v=radarIn(RT.punti[i][0],RT.punti[i][1],L,1);seg.push(v);tot+=v*D/N/60;mx=Math.max(mx,v)}return{a,tot,mx,ok,seg}}).filter(r=>r.ok);
+  const N=RT.punti.length,D=RT.route.dur/60,attese=[0,5,10,15,20,30,45],agg=(Date.now()-RAD.t)/6e4,H=RAD.moto?60:15;
+  // per ogni attesa conta solo il tratto che raggiungi prima che finisca la previsione del radar
+  const tPunto=i=>(i+.5)/N*D;
+  const R=attese.map(a=>{let mx=0,n=0;const seg=[];for(let i=0;i<N;i++){const L=agg+a+tPunto(i);if(L>H){seg.push(NaN);continue}const v=radarIn(RT.punti[i][0],RT.punti[i][1],L,1);seg.push(v);if(Number.isFinite(v)){n++;mx=Math.max(mx,v)}}return{a,mx,n,seg}}).filter(r=>r.n>=Math.min(3,N));
   if(!R.length){box.hidden=true;return}
-  const r0=R[0],secco=r=>r.mx<.3,meglio=R.find(secco);
+  box.hidden=false;
+  const r0=R[0],secco=r=>r.mx<.3,nCop=r0.n,parz=nCop<N,meglio=R.find(r=>r.a>0&&secco(r)&&r.n>=.6*nCop);
+  const km=RT.route.dist*nCop/N/1000,min=tPunto(nCop-1);
+  const copre=parz?` Il radar vale per i primi ${km>=10?Math.round(km/5)*5:fmt(km,km<3?1:0)} km, circa ${Math.max(5,Math.round(min/5)*5)} minuti di viaggio: per il resto conta la previsione qui sotto.`:'';
   let f;
-  if(secco(r0))f='Il radar non vede pioggia sul tuo tragitto: partendo adesso arrivi asciutto.';
-  else{const i=r0.seg.findIndex(v=>v>=.3),dove=i<N/3?'nella prima parte del tragitto':i<2*N/3?'a metà strada':'verso l\'arrivo';
-    f=`Partendo adesso trovi pioggia ${intensRad(r0.mx)} ${dove}.`+(meglio?` Aspettando ${meglio.a} minuti la eviti.`:RAD.moto?' Aspettare mezz\'ora non cambia molto.':'')}
-  const lv=RT.punti.some(p=>lampiVicini(p[0],p[1],15).length);if(lv)f+=' Ci sono fulmini vicino al percorso.';
-  $('rt-radar-frase').textContent=f;
-  $('rt-radar-barre').innerHTML=R.map(r=>{const h=secco(r)?4:10+Math.min(r.mx,10)/10*50;return`<div class="rb" title="Partenza tra ${r.a} min: ${secco(r)?'asciutto':'pioggia '+intensRad(r.mx)}"><span class="b" style="height:${h.toFixed(0)}px;background:${coloreRad(r.mx)||'#7fbf8e'}"></span><span class="l">${r.a?'+'+r.a:'ora'}</span></div>`}).join('');
+  if(secco(r0))f=`Il radar non vede precipitazioni ${parz?'sul primo tratto':'sul tuo tragitto'}: partendo adesso ${parz?'cominci':'arrivi'} asciutto.`;
+  else{const i=r0.seg.findIndex(v=>v>=.3);
+    f=`Partendo adesso trovi precipitazioni ${intensRad(r0.mx)} ${quando(tPunto(i))}.`+(meglio?` Aspettando ${meglio.a} minuti le eviti.`:RAD.moto?' Aspettare mezz\'ora non cambia molto.':'')}
+  if(RT.punti.slice(0,nCop).some(p=>lampiVicini(p[0],p[1],15).length))f+=' Ci sono fulmini vicino al primo tratto.';
+  $('rt-radar-frase').textContent=f+copre;
+  $('rt-radar-barre').innerHTML=R.map(r=>{const h=secco(r)?4:10+Math.min(r.mx,10)/10*50;return`<div class="rb" title="Partenza tra ${r.a} min: ${secco(r)?'asciutto':'precipitazioni '+intensRad(r.mx)}"><span class="b" style="height:${h.toFixed(0)}px;background:${coloreRad(r.mx)||'#7fbf8e'}"></span><span class="l">${r.a?'+'+r.a:'ora'}</span></div>`}).join('');
   $('rt-radar-ora').textContent=`Radar delle ${hm(new Date(RAD.t))}`;
+  if(RT.map&&RT.layer&&window.L){if(RT.segnoRadar)RT.segnoRadar.remove();RT.segnoRadar=null;
+    if(parz)RT.segnoRadar=L.marker(RT.punti[nCop-1],{icon:L.divIcon({className:'lim-radar',html:'<i></i><span>fin qui il radar</span>',iconSize:null}),keyboard:false}).bindTooltip('Oltre questo punto il radar non basta: conta la previsione del modello').addTo(RT.layer)}
 }
 
 // ---------- caricamento ----------
@@ -1787,6 +1819,37 @@ vista();
 avvia();
 caricaRadar();
 }
+</script>
+
+<dialog class="dlg-app" id="dlg-app" aria-labelledby="dlg-app-t">
+  <h2 id="dlg-app-t">Metti MeteoRoma sul telefono</h2>
+  <div id="dlg-app-testo"></div>
+  <button type="button" class="chiudi" id="dlg-app-ok">Ho capito</button>
+</dialog>
+
+<script>
+// app sul telefono: tasto "Installa l'app" e service worker
+(()=>{
+  const b=document.getElementById('installa'),dlg=document.getElementById('dlg-app'),tx=document.getElementById('dlg-app-testo');
+  const giaApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  const condividi='<svg class="simbolo" viewBox="0 0 24 24" aria-label="Condividi"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H5.5v11h13V10H17" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linejoin="round"/></svg>';
+  let richiesta=null;
+  if(!giaApp){
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();richiesta=e;b.hidden=false});
+    if(ios||android)b.hidden=false;     // senza richiesta automatica: spieghiamo i passaggi
+  }
+  addEventListener('appinstalled',()=>{b.hidden=true;richiesta=null});
+  b.addEventListener('click',async()=>{
+    if(richiesta){richiesta.prompt();const r=await richiesta.userChoice.catch(()=>null);richiesta=null;if(r?.outcome==='accepted')b.hidden=true;return}
+    tx.innerHTML=ios
+      ?`<ol><li>Apri questa pagina in <b>Safari</b> (su iOS 16.4 o successivo va bene anche Chrome).</li><li>Tocca ${condividi} <b>Condividi</b>, in basso o in alto a destra.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li></ol><p>L'icona compare tra le altre app e si apre a tutto schermo.</p>`
+      :`<ol><li>Apri il menu del browser: i tre puntini <b>⋮</b> in alto a destra.</li><li>Scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</li><li>Conferma con <b>Installa</b>.</li></ol><p>Se non trovi la voce, apri la pagina in Chrome.</p>`;
+    dlg.showModal()});
+  document.getElementById('dlg-app-ok').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
 </script>
 </body>
 </html>
