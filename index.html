@@ -486,7 +486,7 @@ label.chk input{min-height:0;width:20px;height:20px}
 
 <footer class="piede">
   <p>Previsioni automatiche da modelli numerici: possono cambiare e non sostituiscono i bollettini ufficiali. Per le allerte fa fede la <a href="https://www.regione.lazio.it/protezione-civile/centro-funzionale-regionale/bollettini-allertamenti" target="_blank" rel="noopener">Protezione Civile della Regione Lazio</a>.</p>
-  <p>Dati meteo e mare: Open-Meteo.com (ICON-2I Arpae/ItaliaMeteo, ICON-EU DWD). Allerte: Dipartimento della Protezione Civile (CC-BY 4.0). Mappe, percorsi e indirizzi: © contributori OpenStreetMap, OSRM/FOSSGIS, Nominatim. Per il resto d'Italia c'è <a href="https://giaguglielmo.github.io/meteoL/">MeteoL</a>.</p>
+  <p>Dati meteo e mare: Open-Meteo.com (ICON-2I Arpae/ItaliaMeteo, ICON-EU DWD). Allerte: Dipartimento della Protezione Civile (CC-BY 4.0). Mappe, percorsi e indirizzi: © contributori OpenStreetMap, CARTO, OSRM/FOSSGIS, Nominatim. Per il resto d'Italia c'è <a href="https://giaguglielmo.github.io/meteoL/">MeteoL</a>.</p>
 </footer>
 </main>
 
@@ -804,6 +804,13 @@ function grafici(){
 }
 
 // ---------- mappa municipale e layer meteo ----------
+// sfondo delle mappe: CARTO Voyager (dati OpenStreetMap); se non risponde, si passa al server OpenStreetMap
+const ATTR_BASE='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>';
+function sfondoMappa(map,extra=''){
+  const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:ATTR_BASE+extra}).addTo(map);
+  let errori=0;base.on('tileerror',()=>{if(++errori===6){base.remove();L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+extra}).addTo(map).bringToBack()}});
+  return base;
+}
 let MAP=null,STRATO=null,MARK=null,LINEE=null,ETICH=[];
 function mapTimes(){return S.dati[$('map-model').value]?.mapCel?.[0]?.time||[]}
 function mapValidIndices(){
@@ -970,7 +977,7 @@ function declutter(){
 }
 function gMappa(){
   if(!window.L){$('mappa').textContent='Mappa non disponibile.';return}
-  if(!MAP){MAP=L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:15,opacity:.6}).addTo(MAP);if(MAP.getSize().x){MAP.fitBounds(MAP_BOUNDS,{padding:[8,8]});MAP._inquadrata=true}else MAP.setView([41.89,12.5],10);MAP.createPane('punto').style.zIndex=650;MAP.on('zoomend resize',declutter)}
+  if(!MAP){MAP=L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5});sfondoMappa(MAP);if(MAP.getSize().x){MAP.fitBounds(MAP_BOUNDS,{padding:[8,8]});MAP._inquadrata=true}else MAP.setView([41.89,12.5],10);MAP.createPane('punto').style.zIndex=650;MAP.on('zoomend resize',declutter)}
   if(STRATO)STRATO.remove();STRATO=L.layerGroup().addTo(MAP);ETICH=[];legendaMappa();
   const layer=$('map-layer').value,model=$('map-model').value,rainWin=selectedRainWindow(),ti=+$('map-time').value;
   MUNICIPI.forEach((m,i)=>{
@@ -1469,7 +1476,7 @@ function renderPercorso(){
 }
 function disegnaPercorso(s){
   if(!window.L)return;
-  if(!RT.map){RT.map=L.map('rt-mappa',{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:18}).addTo(RT.map)}
+  if(!RT.map){RT.map=L.map('rt-mappa',{scrollWheelZoom:false});sfondoMappa(RT.map)}
   if(RT.layer)RT.layer.remove();RT.layer=L.layerGroup().addTo(RT.map);
   if(radarFresco()){if(!RT.radar){RT.radar=stratoRadar({opacity:.6});RT.radar?.addTo(RT.map)}else RT.radar.frame('SRI',RAD.t);const lg=L.layerGroup().addTo(RT.layer);disegnaLampi(lg)}
   RT.chunks.forEach((ch,i)=>{const c=catSeg(s.seg[i]);L.polyline(ch,{color:'#ffffff',weight:9,opacity:.9}).addTo(RT.layer);L.polyline(ch,{color:c===0?'#2e7d4f':CAT_P[c][1],weight:6,opacity:1}).bindTooltip(c===0?'asciutto':`${CAT_P[c][0]} (${fmt(s.seg[i])} mm/h)`).addTo(RT.layer)});
@@ -1647,7 +1654,7 @@ const RD={map:null,strato:null,lampi:null,frames:[],i:12,timer:null};
 function legendaRadar(p){const C=p==='VMI'?COL_VMI:COL_RAD,u=p==='VMI'?'dBZ':'mm/h';return C.map((c,k)=>`<span><i class="sw" style="background:${c[1]}"></i>${p==='VMI'?c[0]:fmt(c[0],c[0]<1?1:0)}${k===C.length-1?'+':''} ${u}</span>`).join('')+`<span><i class="sw" style="background:#ff3b1f;border-radius:50%;width:12px;height:12px"></i>fulmini (più chiari se meno recenti)</span>`}
 function aggiornaRadarMappa(){
   if(!window.L||!RAD.t)return;
-  if(!RD.map){RD.map=L.map('rd-mappa',{scrollWheelZoom:false,minZoom:RZ,maxZoom:13});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap · Radar © Dipartimento Protezione Civile',maxZoom:18,opacity:.75}).addTo(RD.map);RD.map.setView([41.89,12.49],8);
+  if(!RD.map){RD.map=L.map('rd-mappa',{scrollWheelZoom:false,minZoom:RZ,maxZoom:13});sfondoMappa(RD.map,', radar © Dipartimento della Protezione Civile');RD.map.setView([41.89,12.49],8);
     RD.strato=stratoRadar().addTo(RD.map);RD.lampi=L.layerGroup().addTo(RD.map);
     L.polygon(MUNICIPI.map(m=>m[2][0].map(p=>[p[1],p[0]])),{color:'#1c2733',weight:1,fill:false,interactive:false}).addTo(RD.map)}
   RD.frames=Array.from({length:13},(_,k)=>RAD.t-(12-k)*5*6e4);RD.i=12;$('rd-slider').value=12;
