@@ -275,6 +275,7 @@ label.chk input{min-height:0;width:20px;height:20px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .lim-radar i{position:absolute;left:-6px;top:-6px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #1f3f78}.lim-radar span{display:inline-block;transform:translate(-50%,-130%);white-space:nowrap;background:#fff;border:2px solid #1f3f78;border-radius:4px;padding:1px 6px;font:600 12px/1.4 "Titillium Web",sans-serif;color:#1f3f78}
+.dismesso{background:#fff3c4;border-bottom:1px solid #e6cf73;color:#3d3200;font-size:15px;line-height:1.4;padding:9px 0}.dismesso a{color:#1f3f78;font-weight:700}
 
 /* app sul telefono */
 .installa{margin-left:auto;order:3;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;background:#fff;color:var(--blu);border:0;border-radius:var(--r);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
@@ -292,6 +293,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
+<div class="dismesso" role="note"><div class="wrap"><b>MeteoRoma non verrà più aggiornata.</b> Le previsioni per Roma, i suoi municipi e quartieri, insieme a tutta Italia, sono ora in <a href="https://giaguglielmo.github.io/meteoL/?comune=Roma">MeteoL</a>: aprila e installala come app.</div></div>
 <header class="top">
   <div class="wrap barra">
     <a class="marchio" href="#previsioni">MeteoRoma</a>
@@ -302,7 +304,6 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
       <a href="#dettagli" id="tab-det">Mappe e grafici</a>
       <a href="#preannuncio" id="tab-pre">Preannuncio</a>
     </nav>
-    <button type="button" class="installa" id="installa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Installa l'app</button>
   </div>
 </header>
 
@@ -610,7 +611,8 @@ async function prendi(u,signal){
   let j=null;
   try{j=JSON.parse(text)}catch(e){throw new Error(r.ok?'risposta non valida dal server':'errore HTTP '+r.status)}
   if(!r.ok||j.error){const msg=j.reason||('errore '+r.status);throw new Error(/limit/i.test(msg)?'troppe richieste in poco tempo, riprova tra un minuto':msg)}
-  try{localStorage.setItem(key,JSON.stringify({t:Date.now(),j}))}catch(e){try{for(const k of Object.keys(localStorage))if(k.startsWith('meteol:'))localStorage.removeItem(k)}catch(e2){}}
+  // le risposte grandi (mappe delle province) non si salvano; se lo spazio finisce si tolgono solo i dati meteo, non il luogo scelto
+  if(text.length<4e5)try{localStorage.setItem(key,JSON.stringify({t:Date.now(),j}))}catch(e){try{for(const k of Object.keys(localStorage))if(/^meteo[lr]?:[0-9a-z]+$/.test(k)&&!/:(luogo|percorso)$/.test(k))localStorage.removeItem(k)}catch(e2){}}
   return j;
 }
 async function scarica(model,vars,P,unici=true){
@@ -1820,36 +1822,6 @@ avvia();
 caricaRadar();
 }
 </script>
-
-<dialog class="dlg-app" id="dlg-app" aria-labelledby="dlg-app-t">
-  <h2 id="dlg-app-t">Metti MeteoRoma sul telefono</h2>
-  <div id="dlg-app-testo"></div>
-  <button type="button" class="chiudi" id="dlg-app-ok">Ho capito</button>
-</dialog>
-
-<script>
-// app sul telefono: tasto "Installa l'app" e service worker
-(()=>{
-  const b=document.getElementById('installa'),dlg=document.getElementById('dlg-app'),tx=document.getElementById('dlg-app-testo');
-  const giaApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
-  const condividi='<svg class="simbolo" viewBox="0 0 24 24" aria-label="Condividi"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H5.5v11h13V10H17" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linejoin="round"/></svg>';
-  let richiesta=null;
-  if(!giaApp){
-    addEventListener('beforeinstallprompt',e=>{e.preventDefault();richiesta=e;b.hidden=false});
-    if(ios||android)b.hidden=false;     // senza richiesta automatica: spieghiamo i passaggi
-  }
-  addEventListener('appinstalled',()=>{b.hidden=true;richiesta=null});
-  b.addEventListener('click',async()=>{
-    if(richiesta){richiesta.prompt();const r=await richiesta.userChoice.catch(()=>null);richiesta=null;if(r?.outcome==='accepted')b.hidden=true;return}
-    tx.innerHTML=ios
-      ?`<ol><li>Apri questa pagina in <b>Safari</b> (su iOS 16.4 o successivo va bene anche Chrome).</li><li>Tocca ${condividi} <b>Condividi</b>, in basso o in alto a destra.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li></ol><p>L'icona compare tra le altre app e si apre a tutto schermo.</p>`
-      :`<ol><li>Apri il menu del browser: i tre puntini <b>⋮</b> in alto a destra.</li><li>Scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</li><li>Conferma con <b>Installa</b>.</li></ol><p>Se non trovi la voce, apri la pagina in Chrome.</p>`;
-    dlg.showModal()});
-  document.getElementById('dlg-app-ok').addEventListener('click',()=>dlg.close());
-  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-  if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-})();
-</script>
+<script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
