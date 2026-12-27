@@ -304,6 +304,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
 #v-social .so-stato{font-size:14px;color:#5b6672;margin:0}
 #v-social .ed{border:1px solid #dce2e8;border-radius:8px;padding:8px 10px}#v-social .ed summary{cursor:pointer;font-weight:600;font-size:15px}
 #v-social .ed-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#v-social .ed-griglia .largo{grid-column:1/-1}#v-social .ed-griglia label{font-size:13px}#v-social .ed-griglia input,#v-social .ed-griglia select{font-size:15px;padding:6px 8px}
+#v-social .scelte{display:grid;gap:10px}
 #v-social .so-azioni{display:grid;gap:8px;grid-template-columns:1fr 1fr}#v-social .so-azioni .tutta{grid-column:1/-1}
 </style>
 </head>
@@ -529,6 +530,10 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
         <button type="button" data-g="1" aria-pressed="false">Domani</button>
         <button type="button" data-g="2" aria-pressed="false">Dopodomani</button>
       </div>
+    </div>
+    <div class="scelte">
+      <label>Formato<select id="so-formato"><option value="post">Post Facebook e Instagram (1080×1350)</option><option value="storia">Storia (1080×1920)</option></select></label>
+      <label>Stile<select id="so-stile"><option value="completa">Completa: con mattina, pomeriggio, sera e alba</option><option value="essenziale">Essenziale: solo il giorno</option></select></label>
     </div>
     <label>Previsione
       <select id="so-corsa"><option value="12">Corsa delle 12 UTC (salvata per 24 ore)</option><option value="ultima">Ultima corsa disponibile</option></select>
@@ -2075,9 +2080,9 @@ function cieloGiorno(C){
 const sfondoDi=c=>c>=95?'temporale':(c>=71&&c<=77)||c===85||c===86?'neve':c===68?'pioggia':c>=80?'rovesci':c>=51?'pioggia':c===45||c===48||c===5?'nebbia':{0:'sereno',1:'poco',2:'parz',6:'parz',3:'nuvoloso',4:'coperto'}[c]||'parz';
 // simbolo SVG pronto da disegnare sulla tela
 const IMG=new Map();
-function immagine(code,lato){const k=code+':'+lato;if(IMG.has(k))return IMG.get(k);
+function immagine(code,lato,notte=false){const k=code+':'+lato+':'+notte;if(IMG.has(k))return IMG.get(k);
   const p=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);
-    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconaMeteo(code,false,lato).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconaMeteo(code,notte,lato).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
   IMG.set(k,p);return p}
 
 // ---------------------------------------------------------------- previsione
@@ -2148,7 +2153,16 @@ function riassunto(h,d){
   const raff=R>=40&&R>vMax*1.4?`raffiche fino a ${Math.round(R/5)*5} km/h`:'';
   const pioggia=code>=71&&code<=77||code===85||code===86?{testo:`${neve<1?'meno di 1':Math.round(neve)} cm di neve`,sotto:fasce.join(' e ')}
     :pTot<.3?{testo:'Assente',sotto:''}:{testo:`${pTot<1?'meno di 1':Math.round(pTot)} mm`,sotto:fasce.join(' e ')};
-  pioggia.mm=pTot;return{tmin,tmax,code,tipo,cond,nota,descr,vento:vento+da,raff,pioggia,nub};
+  pioggia.mm=pTot;
+  // tre fasce del giorno: simbolo e temperatura tipica (mattina alle 9, massima del pomeriggio, sera alle 21)
+  const TT=o=>val(h,'temperature_2m',o.i),ora=k=>O.find(o=>o.ora===k);
+  const parti=[['Mattina',6,12,()=>TT(ora(9)||O[0])],['Pomeriggio',12,18,()=>Math.max(...O.filter(o=>o.ora>=12&&o.ora<18).map(TT).filter(Number.isFinite))],['Sera',18,24,()=>TT(ora(21)||O.at(-1))]].map(([nome,a,b,tf])=>{
+    const hs=ore.filter(x=>x.ora>=a&&x.ora<b),wet=hs.filter(x=>x.p>=.2);let c;
+    if(hs.some(x=>x.c>=95))c=hs.some(x=>x.c>=96)?96:95;
+    else if(wet.length>=2)c=moda(wet.map(x=>x.c));
+    else c=cieloGiorno(hs.map(x=>x.c));
+    return{nome,code:c,t:Math.round(tf()),notte:nome==='Sera'}});
+  return{tmin,tmax,code,tipo,cond,nota,descr,vento:vento+da,raff,pioggia,nub,parti};
 }
 
 // ---------------------------------------------------------------- allerte (Protezione Civile)
@@ -2181,6 +2195,17 @@ async function allerte(a,d){
   return{max,testo:max===0?'Nessuna':`${LIV[max]} per rischio ${tipi.join(', ').replace(/, ([^,]*)$/,' e $1')}`};
 }
 
+// ---------------------------------------------------------------- alba e tramonto
+function albaTramonto(lat,lon,d){
+  const rad=Math.PI/180,J=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;
+  const n=Math.round(J-2451545+.0008),Js=n-lon/360,M=(357.5291+.98560028*Js)%360;
+  const C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+.0003*Math.sin(3*M*rad),L=(M+C+180+102.9372)%360;
+  const Jt=2451545+Js+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+  const w=Math.acos((Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec)))/rad;
+  const data=j=>new Date((j-2440587.5)*864e5);
+  const f=x=>x.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+  return{alba:f(data(Jt-w/360)),tramonto:f(data(Jt+w/360))};
+}
 // ---------------------------------------------------------------- disegno
 const W=1080,H=1350,GIALLO='#f2b400';
 const SFONDI={sereno:['#0f3a7a','#2f7fd6'],poco:['#123a74','#2c72c4'],parz:['#163a6c','#3567a6'],nuvoloso:['#1d3557','#4a6488'],coperto:['#1f3148','#56677d'],
@@ -2210,12 +2235,65 @@ function tendenza(c,t,cx,cy){
   else{const d=t>0?-1:1;c.beginPath();c.moveTo(0,-14*d);c.lineTo(0,10*d);c.stroke();punta(0,20*d,d>0?Math.PI/2:-Math.PI/2)}
   c.restore();
 }
-function disegna(D,ic,lg){
-  const c=$('so-tela').getContext('2d'),r=D.r,[a,b]=SFONDI[r.tipo]||SFONDI.parz;
-  const g=c.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H);
+function disegnaCompleta(c,D,I,HH=H){
+  const r=D.r,[a,b]=SFONDI[r.tipo]||SFONDI.parz,dy=Math.round((HH-H)/2);
+  const g=c.createLinearGradient(0,0,W*.6,HH);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,HH);
+  c.save();c.translate(0,dy);
+  // luce dietro il simbolo
+  const lx=240,ly=500,rg=c.createRadialGradient(lx,ly,0,lx,ly,320);
+  rg.addColorStop(0,['sereno','poco','parz'].includes(r.tipo)?'rgba(242,180,0,.30)':'rgba(255,255,255,.12)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,-dy,W,HH);
+  // testata
+  if(I.lg)c.drawImage(I.lg,70,68,72,72);testo(c,'MeteoL',150,120,46);
+  // zona in grande, la data con l'anno, alba e tramonto
+  const cit=D.area.comune?'':' · Roma',ns=adatta(c,D.area.nome+cit,W-144,88,700);
+  const px=72+testo(c,D.area.nome,72,236,ns,700);if(cit)testo(c,cit,px,236,Math.round(ns*.55),400,'rgba(255,255,255,.8)');
+  const g0=giorno(D.g),dt=`${cap(GG[g0.getDay()])} ${g0.getDate()} ${MESI[g0.getMonth()]} ${g0.getFullYear()}`;
+  testo(c,dt,74,298,adatta(c,dt,W-144,46,400),400,'rgba(255,255,255,.88)');
+  const at=albaTramonto(D.area.lat,D.area.lon,g0);
+  solicino(c,88,338,true);let sx=112+testo(c,`Alba ${at.alba}`,112,348,30,400,'rgba(255,255,255,.8)');
+  solicino(c,sx+40,338,false);testo(c,`Tramonto ${at.tramonto}`,sx+64,348,30,400,'rgba(255,255,255,.8)');
+  // simbolo, condizione e temperature
+  if(I.ic)c.drawImage(I.ic,240-160,500-160,320,320);
+  testo(c,r.cond,520,456,adatta(c,r.cond,W-520-56,60,700),700);
+  let x=520;const ty=584;
+  x+=testo(c,`${r.tmin}°`,x,ty,104,700,'#a9d8ff');x+=testo(c,' / ',x,ty,74,400,'rgba(255,255,255,.6)');x+=testo(c,`${r.tmax}°`,x,ty,104,700,'#ffd27a');
+  if(D.tend!=null)tendenza(c,D.tend,Math.min(x+50,W-48),ty-36);
+  // breve descrizione sotto il simbolo
+  aCapo(c,r.descr,74,706,W-148,38,400,'rgba(255,255,255,.92)',46,2);
+  // mattina, pomeriggio, sera
+  const fy=784,fw=(W-96-32)/3,fh=150;
+  (r.parti||[]).forEach((p,i)=>{const fx=48+i*(fw+16);
+    c.fillStyle='rgba(255,255,255,.10)';tondo(c,fx,fy,fw,fh,22);c.fill();
+    testo(c,p.nome,fx+fw/2,fy+40,28,400,'rgba(255,255,255,.8)','center');
+    const im=I.parti?.[i];if(im)c.drawImage(im,fx+18,fy+50,92,92);
+    testo(c,Number.isFinite(p.t)?`${p.t}°`:'–',fx+fw-24,fy+118,56,700,'#fff','right');
+  });
+  // riquadro con vento, pioggia, allerte
+  const py=962,ph=318;c.fillStyle='rgba(255,255,255,.10)';tondo(c,48,py,W-96,ph,28);c.fill();
+  const righe=[
+    ['vento','Vento',r.vento,r.raff],
+    [r.tipo==='neve'?'neve':'pioggia',r.tipo==='neve'?'Neve':'Pioggia',r.pioggia.testo,r.pioggia.sotto],
+    ['allerte','Allerte meteo-idro',D.al?D.al.testo:'Bollettino non ancora uscito',D.al?'':'esce di solito entro le 16'],
+  ];
+  righe.forEach(([k,et,v,sotto],i)=>{const y=py+46+i*100;
+    simboloRiga(c,k,116,y+16);testo(c,et,176,y-4,28,400,'rgba(255,255,255,.75)');
+    c.font="400 28px 'Titillium Web'";const ew=c.measureText(et).width;
+    if(sotto)testo(c,sotto,W-80,y-4,adatta(c,sotto,W-80-176-ew-30,26,400),400,'rgba(255,255,255,.7)','right');
+    let vx=176;
+    if(k==='allerte'&&D.al){c.fillStyle=LIV_COL[D.al.max];c.beginPath();c.arc(vx+14,y+26,13,0,7);c.fill();vx+=38}
+    testo(c,v,vx,y+40,adatta(c,v,W-130-vx,42,700),700);
+    if(i<2){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(84,y+66,W-168,2)}
+  });
+  testo(c,'MeteoL · previsioni su misura',W/2,H-24,26,600,'rgba(255,255,255,.85)','center');
+  c.restore();
+}
+function disegnaEssenziale(c,D,I,HH=H){
+  const r=D.r,[a,b]=SFONDI[r.tipo]||SFONDI.parz,dy=Math.round((HH-H)/2),ic=I.ic,lg=I.lg;
+  const g=c.createLinearGradient(0,0,W*.6,HH);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,HH);
+  c.save();c.translate(0,dy);
   // luce dietro il simbolo
   const lx=270,ly=530,rg=c.createRadialGradient(lx,ly,0,lx,ly,340);
-  rg.addColorStop(0,['sereno','poco','parz'].includes(r.tipo)?'rgba(242,180,0,.30)':'rgba(255,255,255,.12)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
+  rg.addColorStop(0,['sereno','poco','parz'].includes(r.tipo)?'rgba(242,180,0,.30)':'rgba(255,255,255,.12)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,-dy,W,HH);
   // testata
   if(lg)c.drawImage(lg,70,68,72,72);testo(c,'MeteoL',150,120,46);
   // zona in grande, poi la data con l'anno
@@ -2247,7 +2325,16 @@ function disegna(D,ic,lg){
     if(i<2){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(84,y+102,W-168,2)}
   });
   testo(c,'MeteoL · previsioni su misura',W/2,H-30,28,600,'rgba(255,255,255,.85)','center');
+  c.restore();
 }
+// stile e formato scelti
+const FORMATI={post:1350,storia:1920};
+function disegna(c,D,I,HH){(D.stile==='essenziale'?disegnaEssenziale:disegnaCompleta)(c,D,I,HH)}
+// piccolo sole che sorge (alba) o tramonta
+function solicino(c,x,y,su){c.save();c.strokeStyle='#ffd27a';c.fillStyle='#ffd27a';c.lineWidth=3;c.lineCap='round';
+  c.beginPath();c.arc(x,y+6,10,Math.PI,0);c.fill();c.beginPath();c.moveTo(x-18,y+7);c.lineTo(x+18,y+7);c.stroke();
+  c.beginPath();const d=su?-1:1;c.moveTo(x,y-14+(su?0:-4));c.lineTo(x,y-6+(su?-4:0));c.stroke();
+  c.beginPath();c.moveTo(x-5,y-10+d*4);c.lineTo(x,y-10-d*1);c.lineTo(x+5,y-10+d*4);c.stroke();c.restore()}
 // testo del post nello stesso formato dei post scritti a mano
 const EMO=c=>({0:'☀️',1:'🌤️',2:'⛅',6:'⛅',3:'🌥️',4:'☁️',5:'🌫️',45:'🌫️',48:'🌫️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌦️',82:'🌦️',95:'⛈️',96:'⛈️',68:'🌨️',71:'🌨️',73:'🌨️',75:'🌨️'}[c]||'🌥️');
 function testoPost(D){
@@ -2257,6 +2344,7 @@ function testoPost(D){
     `🌡 ${r.tmin}°/${r.tmax}°${D.tend==null?'':D.tend>0?' ⬆️':D.tend<0?' ⬇️':' ↔️'}`,
     `🚩 ${r.vento}${r.raff?', '+r.raff:''}`,
     r.pioggia.testo!=='Assente'?`${(r.code>=71&&r.code<=77)||r.code===85||r.code===86?'❄️':'💧'} ${r.pioggia.testo}${r.pioggia.sotto?', '+r.pioggia.sotto:''}`:null,
+    (()=>{const at=albaTramonto(D.area.lat,D.area.lon,giorno(D.g));return`🌅 Alba ${at.alba} · 🌇 Tramonto ${at.tramonto}`})(),
     'Allerte meteo-idro:',
     D.al?`${LIV_EMO[D.al.max]} ${D.al.testo}`:'⚪ Bollettino non ancora uscito'].filter(x=>x!=null).join('\n');
 }
@@ -2275,7 +2363,9 @@ function conModifiche(D,M){
 }
 function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''});$('so-ed-cond').dataset.v=descrMeteo(+v.tipo)}
 function leggiModifiche(){const A=valoriAuto(AUTO),M={};ED.forEach(k=>{const x=$('so-ed-'+k).value;if(String(x)!==String(A[k]??''))M[k]=x});return M}
-async function mostra(){const M=leggi(chiaveMod(AUTO));const D=conModifiche(AUTO,M);ULT=D;const[ic,lg]=await Promise.all([immagine(D.r.code,380),immagine(2,72)]);if(ULT!==D)return;disegna(D,ic,lg);$('so-testo').value=testoPost(D)}
+async function immaginiDi(D){const[ic,lg,...parti]=await Promise.all([immagine(D.r.code,380),immagine(2,72),...(D.r.parti||[]).map(p=>immagine(p.code,92,p.notte))]);return{ic,lg,parti}}
+async function mostra(){const M=leggi(chiaveMod(AUTO));const D={...conModifiche(AUTO,M),stile:$('so-stile').value};ULT=D;const I=await immaginiDi(D);if(ULT!==D)return;
+  const tela=$('so-tela'),HH=FORMATI[$('so-formato').value]||1350;if(tela.height!==HH)tela.height=HH;disegna(tela.getContext('2d'),D,I,HH);$('so-testo').value=testoPost(D)}
 function pulisciModifiche(){try{const lim=iso(giorno(-3));Object.keys(localStorage).filter(k=>k.startsWith('mr-social:mod:')).forEach(k=>{if(k.split(':')[3]<lim)localStorage.removeItem(k)})}catch(e){}}
 // massime e minime già viste, per la freccia "rispetto a ieri" quando il file non contiene più ieri
 function memorizza(a,h){const M=leggi('tmax:'+a.id)||{};for(let d=-1;d<=2;d++){const r=riassunto(h,d);if(r)M[iso(giorno(d))]=r.tmax}
@@ -2295,7 +2385,7 @@ async function aggiorna(){
       +($('so-corsa').value==='12'&&!P.salvata?' La corsa delle 12 salvata non c\'è per questa zona: uso l\'ultima.':'')+(al?'':' Allerte: bollettino per questo giorno non ancora disponibile.');
   }catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}
 }
-const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}.png`:'meteo.png';
+const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}${$('so-formato').value==='storia'?' storia':''}.png`:'meteo.png';
 const png=()=>new Promise(r=>$('so-tela').toBlob(r,'image/png'));
 $('so-scarica').onclick=async()=>{const b=await png(),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=nomeFile();l.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 $('so-copia').onclick=async()=>{try{await navigator.clipboard.writeText($('so-testo').value);$('so-stato').textContent='Testo copiato.'}catch(e){$('so-testo').select()}};
@@ -2303,6 +2393,8 @@ $('so-condividi').onclick=async()=>{const f=new File([await png()],nomeFile(),{t
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:$('so-testo').value})}catch(e){}}else $('so-scarica').click()};
 document.querySelectorAll('#v-social .so-giorni button').forEach(b=>b.onclick=()=>{G=+b.dataset.g;document.querySelectorAll('#v-social .so-giorni button').forEach(x=>x.setAttribute('aria-pressed',x===b));aggiorna()});
 $('so-zona').addEventListener('change',aggiorna);
+$('so-formato').addEventListener('change',()=>{ricorda('formato',$('so-formato').value);if(AUTO)mostra()});
+$('so-stile').addEventListener('change',()=>{ricorda('stile',$('so-stile').value);if(AUTO)mostra()});
 $('so-corsa').addEventListener('change',()=>{ricorda('corsa',$('so-corsa').value);aggiorna()});
 $('so-ed-tipo').addEventListener('change',()=>{const c=$('so-ed-cond');if(!c.dataset.v||c.value===c.dataset.v){c.value=descrMeteo(+$('so-ed-tipo').value)}c.dataset.v=descrMeteo(+$('so-ed-tipo').value)});
 ED.forEach(k=>$('so-ed-'+k).addEventListener('input',()=>{if(!AUTO)return;const M=leggiModifiche();if(Object.keys(M).length)ricorda(chiaveMod(AUTO),M);else{try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}}mostra()}));
