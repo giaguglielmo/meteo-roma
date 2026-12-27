@@ -295,13 +295,15 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
 #v-social canvas{width:100%;height:auto;display:block;border-radius:6px}
 #v-social .so-pan{background:#fff;border:1px solid var(--line,#dce2e8);border-radius:10px;padding:14px;display:grid;gap:12px}
 #v-social .so-pan label{font-size:14px;font-weight:600;display:grid;gap:4px}
-#v-social .so-pan input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid #c4cfdc;border-radius:6px;background:#fff;color:inherit}
+#v-social .so-pan input,#v-social .so-pan select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid #c4cfdc;border-radius:6px;background:#fff;color:inherit}
 #v-social .so-giorni{display:flex;gap:6px}#v-social .so-giorni button{flex:1}
 #v-social .so-pan button{font:inherit;font-size:15px;font-weight:600;padding:9px 12px;border-radius:6px;border:1px solid #1f3f78;background:#fff;color:#1f3f78;cursor:pointer}
 #v-social .so-pan button.pieno,#v-social .so-pan button[aria-pressed="true"]{background:#1f3f78;color:#fff}
 #v-social button:focus-visible,#v-social input:focus-visible,#v-social textarea:focus-visible{outline:3px solid #f2b400;outline-offset:2px}
 #v-social textarea{font:inherit;font-size:15px;width:100%;min-height:190px;padding:8px 10px;border:1px solid #c4cfdc;border-radius:6px;resize:vertical}
 #v-social .so-stato{font-size:14px;color:#5b6672;margin:0}
+#v-social .ed{border:1px solid #dce2e8;border-radius:8px;padding:8px 10px}#v-social .ed summary{cursor:pointer;font-weight:600;font-size:15px}
+#v-social .ed-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#v-social .ed-griglia .largo{grid-column:1/-1}#v-social .ed-griglia label{font-size:13px}#v-social .ed-griglia input,#v-social .ed-griglia select{font-size:15px;padding:6px 8px}
 #v-social .so-azioni{display:grid;gap:8px;grid-template-columns:1fr 1fr}#v-social .so-azioni .tutta{grid-column:1/-1}
 </style>
 </head>
@@ -516,18 +518,50 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
   <div class="so-griglia">
     <div class="so-ant"><canvas id="so-tela" width="1080" height="1350" role="img" aria-label="Grafica della previsione"></canvas></div>
     <div class="so-pan">
-      <label>Zona<input id="so-zona" list="so-zone" autocomplete="off" placeholder="Quartiere, municipio o Roma"><datalist id="so-zone"></datalist></label>
-      <div><div style="font-size:14px;font-weight:600;margin-bottom:4px">Giorno</div>
-        <div class="so-giorni" role="group" aria-label="Giorno">
-          <button type="button" data-g="0" aria-pressed="true">Oggi</button><button type="button" data-g="1" aria-pressed="false">Domani</button><button type="button" data-g="2" aria-pressed="false">Dopodomani</button>
-        </div></div>
-      <p class="so-stato" id="so-stato" aria-live="polite">Carico i dati…</p>
-      <div class="so-azioni">
-        <button type="button" class="pieno tutta" id="so-condividi">Condividi l'immagine</button>
-        <button type="button" id="so-scarica">Scarica PNG</button><button type="button" id="so-copia">Copia il testo</button>
+    <label>Zona
+      <input id="so-zona" list="so-zone" autocomplete="off" placeholder="Quartiere, municipio o Roma">
+      <datalist id="so-zone"></datalist>
+    </label>
+    <div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">Giorno</div>
+      <div class="so-giorni" role="group" aria-label="Giorno">
+        <button type="button" data-g="0" aria-pressed="true">Oggi</button>
+        <button type="button" data-g="1" aria-pressed="false">Domani</button>
+        <button type="button" data-g="2" aria-pressed="false">Dopodomani</button>
       </div>
-      <label>Testo del post<textarea id="so-testo" spellcheck="false"></textarea></label>
     </div>
+    <label>Previsione
+      <select id="so-corsa"><option value="12">Corsa delle 12 UTC (salvata per 24 ore)</option><option value="ultima">Ultima corsa disponibile</option></select>
+    </label>
+    <p class="so-stato" id="so-stato" aria-live="polite">Carico i dati…</p>
+    <div class="so-azioni">
+      <button type="button" class="pieno tutta" id="so-condividi">Condividi l'immagine</button>
+      <button type="button" id="so-scarica">Scarica PNG</button>
+      <button type="button" id="so-copia">Copia il testo</button>
+    </div>
+    <details class="ed" id="so-ed-box">
+      <summary>Modifica a mano</summary>
+      <p class="so-stato">Le modifiche restano salvate per questa zona e questo giorno, anche se chiudi l'app.</p>
+      <div class="ed-griglia">
+        <label class="largo">Simbolo<select id="so-ed-tipo"><option value="sereno">Sereno</option><option value="poco">Poco nuvoloso</option><option value="parz">Parzialmente nuvoloso</option><option value="nuvoloso">Nuvoloso</option><option value="coperto">Coperto</option><option value="pioggia">Pioggia</option><option value="rovesci">Rovesci</option><option value="temporale">Temporali</option><option value="neve">Neve</option><option value="nebbia">Nebbia</option></select></label>
+        <label class="largo">Condizione<input id="so-ed-cond"></label>
+        <label class="largo">Descrizione<input id="so-ed-descr"></label>
+        <label>Minima<input id="so-ed-tmin" type="number" step="1"></label>
+        <label>Massima<input id="so-ed-tmax" type="number" step="1"></label>
+        <label class="largo">Tendenza<select id="so-ed-tend"><option value="">Nessun simbolo</option><option value="1">↑ in aumento</option><option value="0">↔ stazionaria</option><option value="-1">↓ in calo</option></select></label>
+        <label class="largo">Vento<input id="so-ed-vento"></label>
+        <label class="largo">Dettaglio vento<input id="so-ed-raff" placeholder="es. raffiche fino a 60 km/h"></label>
+        <label class="largo">Pioggia<input id="so-ed-pio"></label>
+        <label class="largo">Dettaglio pioggia<input id="so-ed-piosotto" placeholder="es. nel pomeriggio"></label>
+        <label class="largo">Livello di allerta<select id="so-ed-allv"><option value="-1">Bollettino non ancora uscito</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select></label>
+        <label class="largo">Testo dell'allerta<input id="so-ed-allt" placeholder="es. Gialla per vento"></label>
+      </div>
+      <button type="button" id="so-ed-reset">Torna ai valori automatici</button>
+    </details>
+    <label>Testo del post
+      <textarea id="so-testo" spellcheck="false"></textarea>
+    </label>
+  </div>
   </div>
 </section>
 </div>
@@ -1899,11 +1933,17 @@ async function caricaAree(){
 const trovaArea=t=>{const n=norm(t);return AREE.find(a=>norm(a.etichetta)===n)||AREE.find(a=>norm(a.nome)===n)||null};
 
 // ---------------------------------------------------------------- previsione
-async function previsione(a){
+async function previsione(a,corsa){
+  // corsa delle 12 UTC salvata dalla pipeline di MeteoL (solo per le zone previste, per ora Casalotti)
+  if(corsa==='12')for(const[dir,nome]of MODELLI){
+    try{const d=await json(`${BASE}dati/social/${dir}/${a.id}.json`);
+      const ts=Date.parse(d.run.replace('Z',':00Z'));if(!Number.isFinite(ts)||Date.now()-ts>36*3600e3)continue;
+      return{h:d.hourly,modello:nome,run:ts,n:d.n,salvata:true}}catch(e){}
+  }
   for(const[dir,nome]of MODELLI){
     try{const d=await json(`${BASE}dati/${dir}/a/${a.id}.json`);
       const ts=Date.parse(d.run.replace('Z',':00Z'));if(!Number.isFinite(ts)||Date.now()-ts>36*3600e3)continue;
-      return{h:d.hourly,modello:nome,run:ts}}catch(e){}
+      return{h:d.hourly,modello:nome,run:ts,n:d.n}}catch(e){}
   }
   throw new Error('previsione non disponibile');
 }
@@ -1917,10 +1957,12 @@ function riassunto(h,d){
   const tmin=Math.round(Math.min(...T)),tmax=Math.round(Math.max(...T));
   const dg=O.filter(o=>o.ora>=7&&o.ora<=20);
   const somma=(L,k)=>L.reduce((s,o)=>s+(val(h,k,o.i)||0),0);
-  const pDay=somma(dg,'precipitation'),pTot=somma(O,'precipitation'),neve=somma(O,'snowfall');
+  // pioggia: con ICON-2I è già lisciata dall'elaborazione di MeteoL su una finestra di circa 12 km
+  const PK='precipitation';
+  const pDay=somma(dg,PK),pTot=somma(O,PK),neve=somma(O,'snowfall');
   const nub=dg.reduce((s,o)=>s+(val(h,'cloud_cover',o.i)??50),0)/dg.length;
   const cod=O.map(o=>val(h,'weather_code',o.i)||0),codG=dg.map(o=>val(h,'weather_code',o.i)||0);
-  const temporali=O.some(o=>(val(h,'weather_code',o.i)||0)>=95||((val(h,'thunderstorm_probability',o.i)||0)>=40&&(val(h,'precipitation',o.i)||0)>=.5));
+  const temporali=O.some(o=>(val(h,'weather_code',o.i)||0)>=95||((val(h,'thunderstorm_probability',o.i)||0)>=40&&(val(h,PK,o.i)||0)>=.5));
   const rovesci=cod.filter(c=>c>=80&&c<=82).length>cod.filter(c=>c>=51&&c<=67).length;
   const nebbia=O.filter(o=>o.ora>=5&&o.ora<=10).filter(o=>[45,48].includes(val(h,'weather_code',o.i))).length>=3;
   // vento: media delle ore di giorno più ventose, raffiche massime
@@ -1929,7 +1971,7 @@ function riassunto(h,d){
   const dirs=dg.map(o=>val(h,'wind_direction_10m',o.i)).filter(v=>v!=null);
   const dm=dirs.length?((Math.atan2(dirs.reduce((s,x)=>s+Math.sin(x*Math.PI/180),0),dirs.reduce((s,x)=>s+Math.cos(x*Math.PI/180),0))*180/Math.PI)+360)%360:null;
   const fasce=[['nella notte',0,6],['al mattino',6,12],['nel pomeriggio',12,18],['in serata',18,24]]
-    .filter(([,a,b])=>O.filter(o=>o.ora>=a&&o.ora<b).reduce((s,o)=>s+(val(h,'precipitation',o.i)||0),0)>=.3).map(f=>f[0]);
+    .filter(([,a,b])=>O.filter(o=>o.ora>=a&&o.ora<b).reduce((s,o)=>s+(val(h,PK,o.i)||0),0)>=.3).map(f=>f[0]);
   // condizione prevalente
   let tipo,cond;
   if(neve>=.5){tipo='neve';cond=neve>=5?'Neve abbondante':'Neve'}
@@ -2094,7 +2136,21 @@ function testoPost(D){
 }
 
 // ---------------------------------------------------------------- flusso
-let G=0,ULT=null,GEN=0;
+let G=0,ULT=null,AUTO=null,GEN=0;
+// ---- modifiche a mano: si applicano sopra i valori automatici e si salvano per zona, giorno e corsa
+const ED=['tipo','cond','descr','tmin','tmax','tend','vento','raff','pio','piosotto','allv','allt'];
+const chiaveMod=D=>`mod:${D.area.id}:${iso(giorno(D.g))}:${D.run}`;
+function valoriAuto(D){const r=D.r;return{tipo:r.tipo,cond:r.cond,descr:r.descr,tmin:r.tmin,tmax:r.tmax,tend:D.tend==null?'':String(D.tend),vento:r.vento,raff:r.raff||'',
+  pio:r.pioggia.testo,piosotto:r.pioggia.sotto||'',allv:D.al?String(D.al.max):'-1',allt:D.al?D.al.testo:'Bollettino non ancora uscito'}}
+function conModifiche(D,M){
+  if(!M||!Object.keys(M).length)return D;const v={...valoriAuto(D),...M},al=+v.allv;
+  return{...D,tend:v.tend===''?null:+v.tend,al:al<0?null:{max:al,testo:v.allt},
+    r:{...D.r,tipo:v.tipo,cond:v.cond,descr:v.descr,tmin:v.tmin===''?D.r.tmin:+v.tmin,tmax:v.tmax===''?D.r.tmax:+v.tmax,vento:v.vento,raff:v.raff,pioggia:{...D.r.pioggia,testo:v.pio,sotto:v.piosotto}}};
+}
+function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''})}
+function leggiModifiche(){const A=valoriAuto(AUTO),M={};ED.forEach(k=>{const x=$('so-ed-'+k).value;if(String(x)!==String(A[k]??''))M[k]=x});return M}
+function mostra(){const M=leggi(chiaveMod(AUTO));ULT=conModifiche(AUTO,M);disegna(ULT);$('so-testo').value=testoPost(ULT)}
+function pulisciModifiche(){try{const lim=iso(giorno(-3));Object.keys(localStorage).filter(k=>k.startsWith('mr-social:mod:')).forEach(k=>{if(k.split(':')[3]<lim)localStorage.removeItem(k)})}catch(e){}}
 // massime e minime già viste, per la freccia "rispetto a ieri" quando il file non contiene più ieri
 function memorizza(a,h){const M=leggi('tmax:'+a.id)||{};for(let d=-1;d<=2;d++){const r=riassunto(h,d);if(r)M[iso(giorno(d))]=r.tmax}
   Object.keys(M).filter(k=>k<iso(giorno(-5))).forEach(k=>delete M[k]);ricorda('tmax:'+a.id,M);return M}
@@ -2102,13 +2158,15 @@ async function aggiorna(){
   const a=trovaArea($('so-zona').value);if(!a){$('so-stato').textContent='Scegli una zona dall\'elenco.';return}
   const gen=++GEN;ricorda('zona',a.etichetta);$('so-stato').textContent='Carico i dati…';
   try{
-    const P=await previsione(a);if(gen!==GEN)return;
+    const P=await previsione(a,$('so-corsa').value);if(gen!==GEN)return;
     const r=riassunto(P.h,G);if(!r)throw new Error('questo giorno non è ancora coperto dalla previsione');
     const M=memorizza(a,P.h),ieri=M[iso(giorno(G-1))],tend=ieri==null?null:r.tmax-ieri>=2?1:ieri-r.tmax>=2?-1:0;
     let al=null;try{al=await allerte(a,G)}catch(e){}
     if(gen!==GEN)return;
-    ULT={area:a,g:G,r,modello:P.modello,al,tend};disegna(ULT);$('so-testo').value=testoPost(ULT);
-    const run=new Date(P.run);$('so-stato').textContent=`${P.modello}, corsa delle ${String(run.getUTCHours()).padStart(2,'0')} UTC del ${run.getUTCDate()}/${run.getUTCMonth()+1}.`+(al?'':' Allerte: bollettino per questo giorno non ancora disponibile.');
+    AUTO={area:a,g:G,r,modello:P.modello,al,tend,run:P.run};const MM=leggi(chiaveMod(AUTO));riempiModifiche(AUTO,MM);if(MM&&Object.keys(MM).length)$('so-ed-box').open=true;mostra();
+    const run=new Date(P.run);
+    $('so-stato').textContent=`${P.modello}, corsa delle ${String(run.getUTCHours()).padStart(2,'0')} UTC del ${run.getUTCDate()}/${run.getUTCMonth()+1}`+(P.n?`, mediana di ${P.n} punti del modello nella zona`:'')+'.'
+      +($('so-corsa').value==='12'&&!P.salvata?' La corsa delle 12 salvata non c\'è per questa zona: uso l\'ultima.':'')+(al?'':' Allerte: bollettino per questo giorno non ancora disponibile.');
   }catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}
 }
 const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}.png`:'meteo.png';
@@ -2119,6 +2177,9 @@ $('so-condividi').onclick=async()=>{const f=new File([await png()],nomeFile(),{t
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:$('so-testo').value})}catch(e){}}else $('so-scarica').click()};
 document.querySelectorAll('#v-social .so-giorni button').forEach(b=>b.onclick=()=>{G=+b.dataset.g;document.querySelectorAll('#v-social .so-giorni button').forEach(x=>x.setAttribute('aria-pressed',x===b));aggiorna()});
 $('so-zona').addEventListener('change',aggiorna);
+$('so-corsa').addEventListener('change',()=>{ricorda('corsa',$('so-corsa').value);aggiorna()});
+ED.forEach(k=>$('so-ed-'+k).addEventListener('input',()=>{if(!AUTO)return;const M=leggiModifiche();if(Object.keys(M).length)ricorda(chiaveMod(AUTO),M);else{try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}}mostra()}));
+$('so-ed-reset').addEventListener('click',()=>{if(!AUTO)return;try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}riempiModifiche(AUTO,null);mostra()});
 let PRONTO=null;
 window.mostraSocial=()=>{if(PRONTO){if(ULT)aggiorna();return}
   PRONTO=(async()=>{
