@@ -2165,7 +2165,7 @@ async function aggiorna(){
     if(gen!==GEN)return;
     AUTO={area:a,g:G,r,modello:P.modello,al,tend,run:P.run};const MM=leggi(chiaveMod(AUTO));riempiModifiche(AUTO,MM);if(MM&&Object.keys(MM).length)$('so-ed-box').open=true;mostra();
     const run=new Date(P.run);
-    $('so-stato').textContent=`${P.modello}, corsa delle ${String(run.getUTCHours()).padStart(2,'0')} UTC del ${run.getUTCDate()}/${run.getUTCMonth()+1}`+(P.n?`, mediana di ${P.n} punti del modello nella zona`:'')+'.'
+    $('so-stato').textContent=`${P.modello}, corsa delle ${String(run.getUTCHours()).padStart(2,'0')} UTC del ${run.getUTCDate()}/${run.getUTCMonth()+1}`+(P.n?(P.n===1?', un punto del modello nella zona':`, mediana di ${P.n} punti del modello nella zona`):'')+'.'
       +($('so-corsa').value==='12'&&!P.salvata?' La corsa delle 12 salvata non c\'è per questa zona: uso l\'ultima.':'')+(al?'':' Allerte: bollettino per questo giorno non ancora disponibile.');
   }catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}
 }
