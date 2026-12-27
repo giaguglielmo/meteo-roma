@@ -1982,57 +1982,10 @@ async function allerte(a,d){
   return{max,testo:max===0?'Nessuna':`${LIV[max]} per rischio ${tipi.join(', ').replace(/, ([^,]*)$/,' e $1')}`};
 }
 
-// ---------------------------------------------------------------- disegno (stile della home di MeteoL)
-const SK={
-  Y:220,
-  // facciate e edifici semplici: rettangolo con eventuale tetto a falde
-  casa(x,w,h,tetto=0){const y=SK.Y-h;let d=`M${x} ${SK.Y}V${y}`;d+=tetto?`L${x+w/2} ${y-tetto}L${x+w} ${y}`:`H${x+w}`;return d+`V${SK.Y}`},
-  finestre(x,w,h,file=2,col=3){let d='';const y0=SK.Y-h;for(let r=0;r<file;r++)for(let c=0;c<col;c++){const fx=x+w*(c+.5)/col-1.5,fy=y0+h*(r+.35)/(file+.5);d+=`M${fx} ${fy}v6`}return d},
-  // fila di archi tra x0 e x1, imposta a y, altezza h
-  archi(x0,x1,y,h,n){let d='';const w=(x1-x0)/n;for(let i=0;i<n;i++){const a=x0+i*w+w*.18,b=x0+(i+1)*w-w*.18,r=(b-a)/2;d+=`M${a} ${y}V${y-h+r}A${r} ${r} 0 0 1 ${b} ${y-h+r}V${y}`}return d},
-  // cupola su tamburo con lanterna
-  cupola(cx,base,w,hTamb,hCup,lant=14){const x0=cx-w/2,x1=cx+w/2,yt=base-hTamb,yc=yt-hCup;
-    return`M${x0} ${base}V${yt}H${x1}V${base}M${x0-4} ${yt}H${x1+4}M${x0+2} ${yt}C${x0+2} ${yc+hCup*.25} ${cx-w*.18} ${yc} ${cx} ${yc}C${cx+w*.18} ${yc} ${x1-2} ${yc+hCup*.25} ${x1-2} ${yt}`+
-      // costoloni: percorsi chiusi che tornano indietro sulla stessa curva, così il riempimento non buca la cupola
-      `M${cx-w*.22} ${yt}C${cx-w*.2} ${yc+hCup*.3} ${cx-w*.08} ${yc+2} ${cx} ${yc}C${cx-w*.08} ${yc+2} ${cx-w*.2} ${yc+hCup*.3} ${cx-w*.22} ${yt}`+
-      `M${cx+w*.22} ${yt}C${cx+w*.2} ${yc+hCup*.3} ${cx+w*.08} ${yc+2} ${cx} ${yc}C${cx+w*.08} ${yc+2} ${cx+w*.2} ${yc+hCup*.3} ${cx+w*.22} ${yt}`+
-      `M${cx-4} ${yc}V${yc-lant}H${cx+4}V${yc}M${cx} ${yc-lant}V${yc-lant-8}`},
-  // torre con cella campanaria e copertura (piatta, cuspide, merli, piramide)
-  torre(x,w,h,top='cuspide',cella=true){const y=SK.Y-h;let d=`M${x} ${SK.Y}V${y}H${x+w}V${SK.Y}`;
-    if(cella){d+=`M${x} ${y+16}H${x+w}`+SK.archi(x+2,x+w-2,y+14,12,w>22?2:1)}
-    if(top==='cuspide')d+=`M${x-2} ${y}L${x+w/2} ${y-w*1.4}L${x+w+2} ${y}`;
-    else if(top==='piramide')d+=`M${x-2} ${y}L${x+w/2} ${y-w*.6}L${x+w+2} ${y}`;
-    else if(top==='merli'){const n=Math.max(3,Math.round(w/6)),s=w/n;d+=`M${x} ${y}`;for(let i=0;i<n;i++)d+=`V${y-5}H${x+(i+.5)*s}V${y}H${x+(i+1)*s}`}
-    return d},
-  monte(x0,x1,px,h,neve=false){const y=SK.Y-h;let d=`M${x0} ${SK.Y}C${x0+(px-x0)*.5} ${SK.Y-h*.35} ${px-(px-x0)*.2} ${y+4} ${px} ${y}C${px+(x1-px)*.2} ${y+4} ${x1-(x1-px)*.5} ${SK.Y-h*.35} ${x1} ${SK.Y}`;
-    if(neve)d+=`M${px-(px-x0)*.22} ${y+h*.2}L${px-(px-x0)*.1} ${y+h*.13}L${px} ${y+h*.22}L${px+(x1-px)*.1} ${y+h*.12}L${px+(x1-px)*.22} ${y+h*.2}`;return d},
-  cipresso(x,h){const y=SK.Y-h;return`M${x} ${SK.Y}V${SK.Y-6}M${x} ${y}C${x-6} ${y+h*.3} ${x-5} ${SK.Y-10} ${x} ${SK.Y-6}C${x+5} ${SK.Y-10} ${x+6} ${y+h*.3} ${x} ${y}`},
-  pino(x,h){const y=SK.Y-h;return`M${x} ${SK.Y}V${SK.Y-h*.45}M${x-h*.45} ${y+h*.35}C${x-h*.2} ${y} ${x+h*.2} ${y} ${x+h*.45} ${y+h*.35}C${x+h*.2} ${y+h*.45} ${x-h*.2} ${y+h*.45} ${x-h*.45} ${y+h*.35}`},
-  abete(x,h){const y=SK.Y-h;return`M${x} ${SK.Y}V${SK.Y-5}M${x} ${y}L${x-h*.28} ${SK.Y-5}H${x+h*.28}ZM${x-h*.18} ${y+h*.45}L${x} ${y+h*.25}L${x+h*.18} ${y+h*.45}`},
-  palma(x,h){const y=SK.Y-h;return`M${x} ${SK.Y}C${x+3} ${SK.Y-h*.5} ${x+2} ${y+10} ${x+6} ${y}M${x+6} ${y}C${x-6} ${y-6} ${x-14} ${y+2} ${x-18} ${y+10}M${x+6} ${y}C${x+16} ${y-6} ${x+24} ${y+2} ${x+28} ${y+10}M${x+6} ${y}C${x} ${y-12} ${x-8} ${y-12} ${x-12} ${y-8}M${x+6} ${y}C${x+12} ${y-12} ${x+20} ${y-12} ${x+24} ${y-6}`},
-  onde(x0,x1,y,n=10){let d=`M${x0} ${y}`;const w=(x1-x0)/n;for(let i=0;i<n;i++)d+=`q${w/4} -3 ${w/2} 0t${w/2} 0`;return d},
-  faro(x,h){const y=SK.Y-h;return`M${x-9} ${SK.Y}L${x-6} ${y+14}H${x+6}L${x+9} ${SK.Y}M${x-8} ${y+14}H${x+8}M${x-5} ${y+14}V${y+4}H${x+5}V${y+14}M${x-7} ${y+4}L${x} ${y-4}L${x+7} ${y+4}M${x-7} ${SK.Y-h*.45}H${x+7}`},
-  // fascia di edifici bassi che riempie i lati
-  quinta(x0,x1,seed=1,hMin=18,hMax=46){let d='',x=x0,s=seed;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
-    while(x<x1){const w=18+r()*30,h=hMin+r()*(hMax-hMin),t=r()<.45?6+r()*6:0;d+=SK.casa(x,Math.min(w,x1-x),h,t)+SK.finestre(x,Math.min(w,x1-x),h,h>32?2:1,w>30?3:2);x+=w+2+r()*4}return d},
-};
-const SKY_ROMA={roma:()=>{const Y=SK.Y;let d=SK.quinta(0,250,3)+SK.quinta(760,1000,7);
-    // Colosseo: tre ordini di archi e attico, a sinistra più basso dove è crollato
-    d+=`M300 ${Y}V${Y-96}C340 ${Y-104} 420 ${Y-108} 470 ${Y-108}V${Y}M300 ${Y-96}L286 ${Y-70}V${Y}`;
-    d+=`M290 ${Y-34}H470M294 ${Y-64}H470M298 ${Y-92}H470`+SK.archi(292,470,Y,26,8)+SK.archi(296,470,Y-36,22,8)+SK.archi(300,470,Y-66,20,8);
-    // cupola di San Pietro sullo sfondo
-    d+=SK.cupola(610,Y-30,110,34,70,18)+`M540 ${Y}V${Y-30}H680V${Y}M548 ${Y-30}V${Y-44}H672V${Y-30}`+SK.archi(548,672,Y,20,6);
-    d+=SK.pino(510,62)+SK.pino(720,54)+SK.pino(250,50);return d}};
-const W=1080,H=1350,HERO=860,GIALLO='#f2b400';
-const mix=(a,b,f)=>a.map((x,i)=>Math.round(x+(b[i]-x)*f));
-const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
-// stessi colori del cielo della home, con il sole alto (la previsione è per il giorno)
-function coloriCielo(nubi,pioggia,temporale){
-  const giorno=[hex('#2a64ad'),hex('#9fcbee')],g=temporale?[hex('#353b4f'),hex('#7d8496')]:[hex('#5d6b7b'),hex('#9aa5b1')];
-  const f=Math.min(1,nubi/100*.85+(pioggia?.15:0));return[mix(giorno[0],g[0],f),mix(giorno[1],g[1],f)];
-}
-function rnd(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+// ---------------------------------------------------------------- disegno
+const W=1080,H=1350,GIALLO='#f2b400';
+const SFONDI={sereno:['#0f3a7a','#2f7fd6'],poco:['#123a74','#2c72c4'],parz:['#163a6c','#3567a6'],nuvoloso:['#1d3557','#4a6488'],coperto:['#1f3148','#56677d'],
+  pioggia:['#17283f','#3e5674'],rovesci:['#18304e','#41618a'],temporale:['#1a1d33','#46476e'],neve:['#24405f','#7d97b3'],nebbia:['#2b3a4b','#7a8794']};
 function sole(c,x,y,r,raggi=true){
   c.fillStyle=GIALLO;c.beginPath();c.arc(x,y,r,0,7);c.fill();
   if(!raggi)return;c.strokeStyle=GIALLO;c.lineWidth=r*.28;c.lineCap='round';
@@ -2042,114 +1995,90 @@ function nuvolaPath(c,x,y,s,d=0){
   c.beginPath();[[-17,12,10],[-4,2,15],[12,11,11]].forEach(([a,b,r])=>{c.moveTo(x+(a+r+d)*s,y+b*s);c.arc(x+a*s,y+b*s,(r+d)*s,0,7)});
   c.rect(x-17*s,y+(8-d)*s,29*s,(14+2*d)*s);
 }
-// piccola icona del tempo, come nelle righe dei giorni di MeteoL
+// icona del tempo: stesso linguaggio del logo (sole giallo, nuvola bianca staccata da un vuoto)
 function icona(c,tipo,x,y,s){
   const l=document.createElement('canvas');l.width=l.height=Math.ceil(110*s);const g=l.getContext('2d'),cx=l.width/2,cy=l.height/2;
   const conSole=['sereno','poco','parz','nebbia'].includes(tipo);
   if(tipo==='sereno')sole(g,cx,cy,22*s);
   else{
     if(conSole){sole(g,cx+12*s,cy-14*s,15*s);g.globalCompositeOperation='destination-out';nuvolaPath(g,cx-2*s,cy,s,3.5);g.fill();g.globalCompositeOperation='source-over'}
-    if(['coperto','pioggia','rovesci','temporale','neve'].includes(tipo)){g.fillStyle='#b9c4d3';nuvolaPath(g,cx+14*s,cy-12*s,.75*s);g.fill();
+    if(['nuvoloso','coperto','pioggia','rovesci','temporale','neve'].includes(tipo)){g.fillStyle=tipo==='nuvoloso'?'#c9d4e2':'#a9b6c8';nuvolaPath(g,cx+14*s,cy-12*s,.75*s);g.fill();
       g.globalCompositeOperation='destination-out';nuvolaPath(g,cx,cy-2*s,s,3.5);g.fill();g.globalCompositeOperation='source-over'}
-    g.fillStyle='#fff';nuvolaPath(g,cx-2*s,cy-2*s,s);g.fill();
+    g.fillStyle=tipo==='coperto'||tipo==='temporale'?'#e6ebf2':'#fff';nuvolaPath(g,cx-2*s,cy-2*s,s);g.fill();
     const base=cy+21*s;
-    if(tipo==='pioggia'||tipo==='rovesci'){g.strokeStyle='#8fd6ff';g.lineWidth=4.2*s;g.lineCap='round';
+    if(tipo==='pioggia'||tipo==='rovesci'){g.strokeStyle='#7fd0ff';g.lineWidth=4.2*s;g.lineCap='round';
       [[-14,0],[-3,6],[8,0]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(cx+dx*s,base+(5+dy)*s);g.lineTo(cx+(dx-4)*s,base+(15+dy)*s);g.stroke()})}
     if(tipo==='temporale'){g.fillStyle=GIALLO;g.beginPath();const bx=cx-4*s,by=base+2*s;
       g.moveTo(bx+4*s,by);g.lineTo(bx-6*s,by+16*s);g.lineTo(bx+1*s,by+16*s);g.lineTo(bx-3*s,by+30*s);g.lineTo(bx+11*s,by+11*s);g.lineTo(bx+4*s,by+11*s);g.lineTo(bx+9*s,by);g.closePath();g.fill()}
     if(tipo==='neve'){g.strokeStyle='#fff';g.lineWidth=2.6*s;g.lineCap='round';
       [[-13,9],[1,14],[14,9]].forEach(([dx,dy])=>{for(let k=0;k<3;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(cx+dx*s+Math.cos(a)*5*s,base+dy*s+Math.sin(a)*5*s);g.lineTo(cx+dx*s-Math.cos(a)*5*s,base+dy*s-Math.sin(a)*5*s);g.stroke()}})}
-    if(tipo==='nebbia'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4*s;g.lineCap='round';
+    if(tipo==='nebbia'){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4*s;g.lineCap='round';
       [[0,-20,20],[9,-26,14]].forEach(([dy,a,b])=>{g.beginPath();g.moveTo(cx+a*s,base+(6+dy)*s);g.lineTo(cx+b*s,base+(6+dy)*s);g.stroke()})}
   }
   c.drawImage(l,x-cx,y-cy);
 }
 function testo(c,t,x,y,size,peso=700,col='#fff',allinea='left'){c.font=`${peso} ${size}px 'Titillium Web'`;c.fillStyle=col;c.textAlign=allinea;c.textBaseline='alphabetic';c.fillText(t,x,y);return c.measureText(t).width}
-function adatta(c,t,max,size,peso){c.font=`${peso} ${size}px 'Titillium Web'`;while(c.measureText(t).width>max&&size>18){size-=2;c.font=`${peso} ${size}px 'Titillium Web'`}return size}
+function adatta(c,t,max,size,peso){c.font=`${peso} ${size}px 'Titillium Web'`;while(c.measureText(t).width>max&&size>20){size-=2;c.font=`${peso} ${size}px 'Titillium Web'`}return size}
+// testo su più righe (al massimo n), a capo tra le parole
+function aCapo(c,t,x,y,max,size,peso,col,riga,n=2){c.font=`${peso} ${size}px 'Titillium Web'`;const P=t.split(' '),R=[];let r='';
+  for(const p of P){const q=r?r+' '+p:p;if(c.measureText(q).width>max&&r){R.push(r);r=p}else r=q}if(r)R.push(r);
+  R.slice(0,n).forEach((l,i)=>testo(c,l,x,y+i*riga,size,peso,col));return Math.min(R.length,n)}
 function tondo(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-// il cielo della home, fermo: nuvole a sbuffi, sole, pioggia, neve, nebbia
-function cielo(c,r){
-  const nubi=r.nub,pioggia=['pioggia','rovesci','temporale'].includes(r.tipo),neve=r.tipo==='neve',temp=r.tipo==='temporale';
-  const[top,bas]=coloriCielo(nubi,pioggia||neve,temp);
-  const g=c.createLinearGradient(0,0,0,HERO);g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(bas));c.fillStyle=g;c.fillRect(0,0,W,HERO);
-  const vis=Math.max(0,1-nubi/95),R=rnd(11);
-  if(vis>.3){const x=W*.80,y=HERO*.22,rr=46;
-    const gl=c.createRadialGradient(x,y,rr*.4,x,y,rr*5);gl.addColorStop(0,`rgba(255,240,190,${.6*vis})`);gl.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=gl;c.fillRect(x-rr*5,y-rr*5,rr*10,rr*10);
-    c.globalAlpha=vis;c.fillStyle='#fff6d8';c.beginPath();c.arc(x,y,rr,0,7);c.fill();c.globalAlpha=1}
-  const n=Math.round(nubi/100*10)+(pioggia||neve?2:0),scuro=pioggia||temp;
-  for(let i=0;i<n;i++){const w=(220+R()*300),cx=R()*W,cy=40+R()*HERO*.42,a=.45+R()*.2,col=scuro?'110,120,135':'255,255,255';
-    for(let k=0;k<6;k++){const gx=cx+(R()-.5)*w*.8,gy=cy+(R()-.5)*w*.12,gr0=w*(.16+R()*.14),gr=c.createRadialGradient(gx,gy,0,gx,gy,gr0);
-      gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(.6,`rgba(${col},${a*.6})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.beginPath();c.arc(gx,gy,gr0,0,7);c.fill()}}
-  if(temp){const gl=c.createRadialGradient(W*.25,HERO*.3,0,W*.25,HERO*.3,500);gl.addColorStop(0,'rgba(235,240,255,.22)');gl.addColorStop(1,'rgba(235,240,255,0)');c.fillStyle=gl;c.fillRect(0,0,W,HERO)}
-  if(pioggia){c.strokeStyle='rgba(220,232,245,.5)';c.lineWidth=2;c.beginPath();const k=r.pioggia.mm>=10?320:200;
-    for(let i=0;i<k;i++){const x=R()*W,y=R()*HERO,l=18+R()*18;c.moveTo(x,y);c.lineTo(x-l*.18,y-l)}c.stroke()}
-  if(neve){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<160;i++){c.beginPath();c.arc(R()*W,R()*HERO,2+R()*3,0,7);c.fill()}}
-  if(r.tipo==='nebbia'){for(let i=0;i<3;i++){const y=HERO*(.55+i*.12),gr=c.createLinearGradient(0,y-50,0,y+50);gr.addColorStop(0,'rgba(220,226,232,0)');gr.addColorStop(.5,'rgba(220,226,232,.45)');gr.addColorStop(1,'rgba(220,226,232,0)');c.fillStyle=gr;c.fillRect(0,y-50,W,100)}}
-  // la città: sagome del colore dell'orizzonte, tratto chiaro su cielo scuro e blu notte su cielo chiaro
-  const lum=(.299*bas[0]+.587*bas[1]+.114*bas[2])/255;
-  c.save();const sc=W/1000;c.translate(0,HERO-221*sc);c.scale(sc,sc);
-  const p=new Path2D(SKY_ROMA.roma());c.fillStyle=rgb(bas);c.fill(p);
-  c.strokeStyle=lum>.62?'rgba(16,36,70,.78)':'rgba(255,255,255,.9)';c.lineWidth=1.9;c.lineCap='round';c.lineJoin='round';c.stroke(p);
-  c.beginPath();c.moveTo(0,220.5);c.lineTo(1000,220.5);c.lineWidth=1.4;c.stroke();c.restore();
-  return lum;
+function simboloRiga(c,k,x,y){
+  c.save();c.translate(x,y);c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.arc(0,0,34,0,7);c.fill();
+  c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';
+  if(k==='vento'){c.beginPath();c.moveTo(-18,-6);c.lineTo(8,-6);c.arc(8,-13,7,Math.PI/2,-Math.PI*.9,true);c.moveTo(-18,4);c.lineTo(14,4);c.arc(14,11,7,-Math.PI/2,Math.PI*.9);c.stroke()}
+  if(k==='pioggia'){c.fillStyle='#7fd0ff';c.beginPath();c.moveTo(0,-20);c.bezierCurveTo(10,-6,15,2,15,8);c.arc(0,8,15,0,Math.PI);c.bezierCurveTo(-15,2,-10,-6,0,-20);c.fill()}
+  if(k==='neve'){for(let i=0;i<3;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(Math.cos(a)*18,Math.sin(a)*18);c.lineTo(-Math.cos(a)*18,-Math.sin(a)*18);c.stroke()}}
+  if(k==='allerte'){c.beginPath();c.moveTo(0,-19);c.lineTo(19,15);c.lineTo(-19,15);c.closePath();c.stroke();c.beginPath();c.moveTo(0,-6);c.lineTo(0,4);c.stroke();c.beginPath();c.arc(0,10,1.5,0,7);c.fill()}
+  c.restore();
 }
-// simboli delle schede
-function simbolo(c,k,x,y,col){
-  c.save();c.translate(x,y);c.fillStyle=col+'22';c.beginPath();c.arc(0,0,38,0,7);c.fill();
-  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';
-  if(k==='vento'){c.beginPath();c.moveTo(-20,-7);c.lineTo(8,-7);c.arc(8,-14,7,Math.PI/2,-Math.PI*.9,true);c.moveTo(-20,5);c.lineTo(14,5);c.arc(14,12,7,-Math.PI/2,Math.PI*.9);c.stroke()}
-  if(k==='pioggia'){c.beginPath();c.moveTo(0,-22);c.bezierCurveTo(11,-7,17,2,17,9);c.arc(0,9,17,0,Math.PI);c.bezierCurveTo(-17,2,-11,-7,0,-22);c.fill()}
-  if(k==='neve'){for(let i=0;i<3;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(Math.cos(a)*20,Math.sin(a)*20);c.lineTo(-Math.cos(a)*20,-Math.sin(a)*20);c.stroke()}}
-  if(k==='allerte'){c.beginPath();c.moveTo(0,-21);c.lineTo(21,16);c.lineTo(-21,16);c.closePath();c.stroke();c.beginPath();c.moveTo(0,-6);c.lineTo(0,5);c.stroke();c.beginPath();c.arc(0,11,2,0,7);c.fill()}
+// tendenza rispetto a ieri: solo il simbolo, in un cerchio
+function tendenza(c,t,cx,cy){
+  c.fillStyle=t>0?'rgba(255,190,100,.95)':t<0?'rgba(160,215,255,.95)':'rgba(255,255,255,.92)';c.beginPath();c.arc(cx,cy,36,0,7);c.fill();
+  c.strokeStyle='#10233f';c.fillStyle='#10233f';c.lineWidth=7;c.lineCap='round';c.save();c.translate(cx,cy);
+  const punta=(x0,y0,ang)=>{c.save();c.translate(x0,y0);c.rotate(ang);c.beginPath();c.moveTo(0,0);c.lineTo(-13,-10);c.lineTo(-13,10);c.closePath();c.fill();c.restore()};
+  if(t===0){c.beginPath();c.moveTo(-12,0);c.lineTo(12,0);c.stroke();punta(22,0,0);punta(-22,0,Math.PI)}
+  else{const d=t>0?-1:1;c.beginPath();c.moveTo(0,-14*d);c.lineTo(0,10*d);c.stroke();punta(0,20*d,d>0?Math.PI/2:-Math.PI/2)}
   c.restore();
 }
 function disegna(D){
-  const c=$('so-tela').getContext('2d'),r=D.r;
-  c.fillStyle='#f2f4f7';c.fillRect(0,0,W,H);
-  const lum=cielo(c,r);
-  // testi sul cielo, con un velo che li tiene leggibili anche col cielo chiaro
-  const v=c.createLinearGradient(0,0,0,HERO*.75);v.addColorStop(0,'rgba(10,25,55,.38)');v.addColorStop(1,'rgba(10,25,55,0)');c.fillStyle=v;c.fillRect(0,0,W,HERO*.75);
-  c.shadowColor='rgba(0,0,0,.22)';c.shadowBlur=10;
-  icona(c,'parz',94,92,.55);testo(c,'MeteoL',134,108,40,700);
-  // zona grande, poi la data con l'anno
-  const nm=D.area.nome.startsWith('Municipio')?D.area.nome:D.area.nome,cit=D.area.comune?'':' · Roma';
-  const ns=adatta(c,nm+cit,W-128,84,700);let px=64+testo(c,nm,64,212,ns,700);if(cit)testo(c,cit,px,212,Math.round(ns*.6),400,'rgba(255,255,255,.85)');
+  const c=$('so-tela').getContext('2d'),r=D.r,[a,b]=SFONDI[r.tipo]||SFONDI.parz;
+  const g=c.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H);
+  // luce dietro il simbolo
+  const lx=270,ly=530,rg=c.createRadialGradient(lx,ly,0,lx,ly,340);
+  rg.addColorStop(0,['sereno','poco','parz'].includes(r.tipo)?'rgba(242,180,0,.30)':'rgba(255,255,255,.12)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
+  // testata
+  icona(c,'parz',105,104,.62);testo(c,'MeteoL',150,120,46);
+  // zona in grande, poi la data con l'anno
+  const cit=D.area.comune?'':' · Roma',ns=adatta(c,D.area.nome+cit,W-144,92,700);
+  const px=72+testo(c,D.area.nome,72,250,ns,700);if(cit)testo(c,cit,px,250,Math.round(ns*.55),400,'rgba(255,255,255,.8)');
   const g0=giorno(D.g),dt=`${cap(GG[g0.getDay()])} ${g0.getDate()} ${MESI[g0.getMonth()]} ${g0.getFullYear()}`;
-  testo(c,dt,66,272,adatta(c,dt,W-128,44,400),400,'rgba(255,255,255,.92)');
-  // simbolo del tempo e temperature
-  icona(c,r.tipo,196,402,2.8);
-  let x=390;const ty=470;
-  x+=testo(c,`${r.tmin}°`,x,ty,150,700,'#cfe8ff');x+=testo(c,'/',x+10,ty-10,90,400,'rgba(255,255,255,.55)')+22;x+=testo(c,`${r.tmax}°`,x,ty,150,700,'#fff');
-  // tendenza rispetto a ieri: solo il simbolo, in un cerchio accanto alla massima
-  if(D.tend!=null){const cx=Math.min(x+56,W-56),cy=ty-52;c.shadowBlur=0;
-    c.fillStyle=D.tend>0?'rgba(255,190,100,.95)':D.tend<0?'rgba(160,215,255,.95)':'rgba(255,255,255,.92)';c.beginPath();c.arc(cx,cy,38,0,7);c.fill();
-    c.strokeStyle='#10233f';c.fillStyle='#10233f';c.lineWidth=7;c.lineCap='round';c.lineJoin='round';c.save();c.translate(cx,cy);
-    const punta=(x0,y0,ang)=>{c.save();c.translate(x0,y0);c.rotate(ang);c.beginPath();c.moveTo(0,0);c.lineTo(-13,-10);c.lineTo(-13,10);c.closePath();c.fill();c.restore()};
-    if(D.tend===0){c.beginPath();c.moveTo(-12,0);c.lineTo(12,0);c.stroke();punta(22,0,0);punta(-22,0,Math.PI)}
-    else{const d=D.tend>0?-1:1;c.beginPath();c.moveTo(0,-14*d);c.lineTo(0,10*d);c.stroke();punta(0,20*d,d>0?Math.PI/2:-Math.PI/2)}
-    c.restore();c.shadowBlur=10}
-  // condizione e breve descrizione sotto il simbolo
-  testo(c,r.cond,64,612,adatta(c,r.cond,W-128,64,700),700);
-  testo(c,r.descr,66,662,adatta(c,r.descr,W-128,36,400),400,'rgba(255,255,255,.92)');
-  c.shadowBlur=0;c.shadowColor='transparent';
-  // schede bianche con il bordo colorato, come le tessere di MeteoL
-  const col={vento:'#2a64ad',pioggia:'#2f7fd1',neve:'#5b8bc4'};
-  const al=D.al,alCol=al?['#2e9e57','#d9a800','#e07a00','#d32f2f'][al.max]:'#8a96a3';
-  const S=[['vento','Vento',r.vento,r.raff,col.vento],
-    [r.tipo==='neve'?'neve':'pioggia',r.tipo==='neve'?'Neve':'Pioggia',r.pioggia.testo,r.pioggia.sotto,r.tipo==='neve'?col.neve:col.pioggia],
-    ['allerte','Allerte meteo-idro',al?al.testo:'Bollettino non ancora uscito',al?'':'esce di solito entro le 16',alCol]];
-  const y0=HERO+22,hh=130,gap=14;
-  S.forEach(([k,et,v,sotto,tc],i)=>{const y=y0+i*(hh+gap);
-    c.fillStyle='rgba(16,36,70,.06)';tondo(c,48,y+4,W-96,hh,20);c.fill();
-    c.fillStyle='#fff';tondo(c,48,y,W-96,hh,20);c.fill();c.strokeStyle='#dce2e8';c.lineWidth=2;c.stroke();
-    c.save();tondo(c,48,y,W-96,hh,20);c.clip();c.fillStyle=tc;c.fillRect(48,y,10,hh);c.restore();
-    simbolo(c,k,124,y+hh/2,tc);
-    testo(c,et,190,y+46,30,400,'#5b6672');
-    if(sotto)testo(c,sotto,W-80,y+46,adatta(c,sotto,W-80-190-c.measureText(et).width-40,28,400),400,'#5b6672','right');
-    let vx=190;if(k==='allerte'&&al){c.fillStyle=['#3fbf6a','#ffd400','#ff8c1a','#e53935'][al.max];c.beginPath();c.arc(vx+15,y+86,15,0,7);c.fill();vx+=42}
-    testo(c,v,vx,y+102,adatta(c,v,W-80-vx-20,48,700),700,'#1c2733');
+  testo(c,dt,74,318,adatta(c,dt,W-144,50,400),400,'rgba(255,255,255,.88)');
+  // simbolo, condizione e temperature
+  icona(c,r.tipo,270,520,3.5);
+  testo(c,r.cond,560,480,adatta(c,r.cond,W-560-56,64,700),700);
+  let x=560;const ty=620;
+  x+=testo(c,`${r.tmin}°`,x,ty,112,700,'#a9d8ff');x+=testo(c,' / ',x,ty,80,400,'rgba(255,255,255,.6)');x+=testo(c,`${r.tmax}°`,x,ty,112,700,'#ffd27a');
+  if(D.tend!=null)tendenza(c,D.tend,Math.min(x+50,W-48),ty-38);
+  // breve descrizione sotto il simbolo
+  aCapo(c,r.descr,74,752,W-148,40,400,'rgba(255,255,255,.92)',50,2);
+  // riquadro con vento, pioggia, allerte
+  const py=830,ph=440;c.fillStyle='rgba(255,255,255,.10)';tondo(c,48,py,W-96,ph,28);c.fill();
+  const righe=[
+    ['vento','Vento',r.vento,r.raff],
+    [r.tipo==='neve'?'neve':'pioggia',r.tipo==='neve'?'Neve':'Pioggia',r.pioggia.testo,r.pioggia.sotto],
+    ['allerte','Allerte meteo-idro',D.al?D.al.testo:'Bollettino non ancora uscito',D.al?'':'di solito viene pubblicato entro le 16'],
+  ];
+  righe.forEach(([k,et,v,sotto],i)=>{const y=py+60+i*140;
+    simboloRiga(c,k,120,y+20);testo(c,et,180,y-6,30,400,'rgba(255,255,255,.75)');
+    let vx=180;
+    if(k==='allerte'&&D.al){c.fillStyle=LIV_COL[D.al.max];c.beginPath();c.arc(vx+16,y+28,15,0,7);c.fill();vx+=44}
+    testo(c,v,vx,y+44,adatta(c,v,W-140-vx,46,700),700);
+    if(sotto)testo(c,sotto,180,y+82,adatta(c,sotto,W-260,28,400),400,'rgba(255,255,255,.7)');
+    if(i<2){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(84,y+102,W-168,2)}
   });
-  testo(c,'MeteoL · previsioni su misura',W/2,H-16,26,600,'#5b6672','center');
+  testo(c,'MeteoL · previsioni su misura',W/2,H-30,28,600,'rgba(255,255,255,.85)','center');
 }
 // testo del post nello stesso formato dei post scritti a mano
 const EMO={sereno:'☀️',poco:'🌤️',parz:'⛅',nuvoloso:'🌥️',coperto:'☁️',pioggia:'🌧️',rovesci:'🌦️',temporale:'⛈️',neve:'🌨️',nebbia:'🌫️'};
