@@ -304,6 +304,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
 #v-social .so-stato{font-size:14px;color:#5b6672;margin:0}
 #v-social .ed{border:1px solid #dce2e8;border-radius:8px;padding:8px 10px}#v-social .ed summary{cursor:pointer;font-weight:600;font-size:15px}
 #v-social .ed-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#v-social .ed-griglia .largo{grid-column:1/-1}#v-social .ed-griglia label{font-size:13px}#v-social .ed-griglia input,#v-social .ed-griglia select{font-size:15px;padding:6px 8px}
+#v-social .ed-fasce{display:grid;grid-template-columns:auto minmax(0,1fr) 64px;gap:6px 8px;align-items:center;font-size:14px}#v-social .ed-fasce b{font-size:13px;font-weight:600}#v-social .ed-fasce select,#v-social .ed-fasce input{width:100%;min-width:0;margin:0}
 #v-social .scelte{display:grid;gap:10px}
 #v-social .so-azioni{display:grid;gap:8px;grid-template-columns:1fr 1fr}#v-social .so-azioni .tutta{grid-column:1/-1}
 </style>
@@ -553,6 +554,12 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
         <label class="largo">Descrizione<input id="so-ed-descr"></label>
         <label>Minima<input id="so-ed-tmin" type="number" step="1"></label>
         <label>Massima<input id="so-ed-tmax" type="number" step="1"></label>
+        <div class="largo ed-fasce" role="group" aria-label="Fasce del giorno">
+          <b>Fasce del giorno</b><b>Simbolo</b><b>°C</b>
+          <span>Mattina</span><select id="so-ed-p0" aria-label="Simbolo della mattina"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t0" type="number" step="1" aria-label="Temperatura della mattina">
+          <span>Pomeriggio</span><select id="so-ed-p1" aria-label="Simbolo del pomeriggio"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t1" type="number" step="1" aria-label="Temperatura del pomeriggio">
+          <span>Sera</span><select id="so-ed-p2" aria-label="Simbolo della sera"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t2" type="number" step="1" aria-label="Temperatura della sera">
+        </div>
         <label class="largo">Tendenza<select id="so-ed-tend"><option value="">Nessun simbolo</option><option value="1">↑ in aumento</option><option value="0">↔ stazionaria</option><option value="-1">↓ in calo</option></select></label>
         <label class="largo">Vento<input id="so-ed-vento"></label>
         <label class="largo">Dettaglio vento<input id="so-ed-raff" placeholder="es. raffiche fino a 60 km/h"></label>
@@ -2352,16 +2359,20 @@ function testoPost(D){
 // ---------------------------------------------------------------- flusso
 let G=0,ULT=null,AUTO=null,GEN=0;
 // ---- modifiche a mano: si applicano sopra i valori automatici e si salvano per zona, giorno e corsa
-const ED=['tipo','cond','descr','tmin','tmax','tend','vento','raff','pio','piosotto','allv','allt'];
+const ED=['tipo','cond','descr','tmin','tmax','tend','vento','raff','pio','piosotto','allv','allt','p0','p1','p2','t0','t1','t2'];
 const chiaveMod=D=>`mod:${D.area.id}:${iso(giorno(D.g))}:${D.run}`;
 function valoriAuto(D){const r=D.r;return{tipo:String(r.code),cond:r.cond,descr:r.descr,tmin:r.tmin,tmax:r.tmax,tend:D.tend==null?'':String(D.tend),vento:r.vento,raff:r.raff||'',
-  pio:r.pioggia.testo,piosotto:r.pioggia.sotto||'',allv:D.al?String(D.al.max):'-1',allt:D.al?D.al.testo:'Bollettino non ancora uscito'}}
+  pio:r.pioggia.testo,piosotto:r.pioggia.sotto||'',allv:D.al?String(D.al.max):'-1',allt:D.al?D.al.testo:'Bollettino non ancora uscito',
+  ...Object.fromEntries((r.parti||[]).flatMap((p,i)=>[['p'+i,String(p.code)],['t'+i,Number.isFinite(p.t)?p.t:'']]))}}
 function conModifiche(D,M){
   if(!M||!Object.keys(M).length)return D;const v={...valoriAuto(D),...M},al=+v.allv;
   return{...D,tend:v.tend===''?null:+v.tend,al:al<0?null:{max:al,testo:v.allt},
-    r:{...D.r,code:+v.tipo,tipo:sfondoDi(+v.tipo),cond:v.cond,descr:v.descr,tmin:v.tmin===''?D.r.tmin:+v.tmin,tmax:v.tmax===''?D.r.tmax:+v.tmax,vento:v.vento,raff:v.raff,pioggia:{...D.r.pioggia,testo:v.pio,sotto:v.piosotto}}};
+    r:{...D.r,code:+v.tipo,tipo:sfondoDi(+v.tipo),cond:v.cond,descr:v.descr,tmin:v.tmin===''?D.r.tmin:+v.tmin,tmax:v.tmax===''?D.r.tmax:+v.tmax,vento:v.vento,raff:v.raff,pioggia:{...D.r.pioggia,testo:v.pio,sotto:v.piosotto},
+      parti:(D.r.parti||[]).map((p,i)=>({...p,code:+v['p'+i],t:v['t'+i]===''?p.t:+v['t'+i]}))}};
 }
-function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''});$('so-ed-cond').dataset.v=descrMeteo(+v.tipo)}
+// il modello può dare un simbolo che non è nell'elenco: lo aggiungo, così il menu non resta vuoto
+function opzione(sel,c){if(c!=null&&![...sel.options].some(o=>o.value===String(c)))sel.add(new Option(descrMeteo(+c),c))}
+function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};['tipo','p0','p1','p2'].forEach(k=>opzione($('so-ed-'+k),v[k]));ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''});$('so-ed-cond').dataset.v=descrMeteo(+v.tipo)}
 function leggiModifiche(){const A=valoriAuto(AUTO),M={};ED.forEach(k=>{const x=$('so-ed-'+k).value;if(String(x)!==String(A[k]??''))M[k]=x});return M}
 async function immaginiDi(D){const[ic,lg,...parti]=await Promise.all([immagine(D.r.code,380),immagine(2,72),...(D.r.parti||[]).map(p=>immagine(p.code,92,p.notte))]);return{ic,lg,parti}}
 async function mostra(){const M=leggi(chiaveMod(AUTO));const D={...conModifiche(AUTO,M),stile:$('so-stile').value};ULT=D;const I=await immaginiDi(D);if(ULT!==D)return;
