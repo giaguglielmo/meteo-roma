@@ -549,16 +549,16 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
       <summary>Modifica a mano</summary>
       <p class="so-stato">Le modifiche restano salvate per questa zona e questo giorno, anche se chiudi l'app.</p>
       <div class="ed-griglia">
-        <label class="largo">Simbolo<select id="so-ed-tipo"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select></label>
+        <label class="largo">Simbolo<select id="so-ed-tipo"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="51">Pioviggine</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select></label>
         <label class="largo">Condizione<input id="so-ed-cond"></label>
         <label class="largo">Descrizione<input id="so-ed-descr"></label>
         <label>Minima<input id="so-ed-tmin" type="number" step="1"></label>
         <label>Massima<input id="so-ed-tmax" type="number" step="1"></label>
         <div class="largo ed-fasce" role="group" aria-label="Fasce del giorno">
           <b>Fasce del giorno</b><b>Simbolo</b><b>°C</b>
-          <span>Mattina</span><select id="so-ed-p0" aria-label="Simbolo della mattina"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t0" type="number" step="1" aria-label="Temperatura della mattina">
-          <span>Pomeriggio</span><select id="so-ed-p1" aria-label="Simbolo del pomeriggio"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t1" type="number" step="1" aria-label="Temperatura del pomeriggio">
-          <span>Sera</span><select id="so-ed-p2" aria-label="Simbolo della sera"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t2" type="number" step="1" aria-label="Temperatura della sera">
+          <span>Mattina</span><select id="so-ed-p0" aria-label="Simbolo della mattina"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="51">Pioviggine</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t0" type="number" step="1" aria-label="Temperatura della mattina">
+          <span>Pomeriggio</span><select id="so-ed-p1" aria-label="Simbolo del pomeriggio"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="51">Pioviggine</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t1" type="number" step="1" aria-label="Temperatura del pomeriggio">
+          <span>Sera</span><select id="so-ed-p2" aria-label="Simbolo della sera"><option value="0">Sereno</option><option value="1">Poco nuvoloso</option><option value="2">Parzialmente nuvoloso</option><option value="6">Variabile</option><option value="3">Nuvoloso</option><option value="4">Coperto</option><option value="5">Foschia</option><option value="45">Nebbia</option><option value="51">Pioviggine</option><option value="61">Pioggia debole</option><option value="63">Pioggia</option><option value="80">Rovesci di pioggia</option><option value="65">Pioggia forte</option><option value="95">Temporali</option><option value="96">Temporali forti</option><option value="68">Pioggia mista a neve</option><option value="71">Neve debole</option><option value="73">Neve moderata</option><option value="75">Neve forte</option></select><input id="so-ed-t2" type="number" step="1" aria-label="Temperatura della sera">
         </div>
         <label class="largo">Tendenza<select id="so-ed-tend"><option value="">Nessun simbolo</option><option value="1">↑ in aumento</option><option value="0">↔ stazionaria</option><option value="-1">↓ in calo</option></select></label>
         <label class="largo">Vento<input id="so-ed-vento"></label>
@@ -1016,7 +1016,7 @@ function datiOra(cel,key,win){
   const sp=at('wind_speed_10m');
   let rain=NaN;
   if(win?.dur)rain=med(cel.map(h=>{const i=h?._tm?.get(win.from);if(i==null)return NaN;let z=0,c=0;for(let q=i+1;q<=i+win.dur;q++){const x=h.precipitation?.[q];if(Number.isFinite(x)){z+=x;c++}}return c===win.dur?z:NaN}));
-  return{code:moda(at('weather_code')),notte:notte(key),temp:med(at('temperature_2m')),sp:med(sp),gust:med(at('wind_gusts_10m')),dir:dirVett(at('wind_direction_10m'),sp),rain};
+  return{code:conPioviggine(moda(at('weather_code')),med(at('precipitation'))),notte:notte(key),temp:med(at('temperature_2m')),sp:med(sp),gust:med(at('wind_gusts_10m')),dir:dirVett(at('wind_direction_10m'),sp),rain};
 }
 function aggiornaInfoMun(){
   const el=$('muni-info'),model=$('map-model').value,T=mapTimes(),ti=+$('map-time').value,rw=selectedRainWindow();
@@ -1397,7 +1397,7 @@ function iconaMeteo(c,n=false,s=26){
   // foschia: strisce che coprono in parte il sole (o la luna); nebbia: solo le strisce
   else if(c===5)g=`${at(astro,'translate(0 -3)')}${nebbia([[17,5,27],[21.5,7,25],[26,9,23]],'#8f9aa5')}`;
   else if(c===45||c===48)g=nebbia([[8,6,26],[13,4,28],[18,6,26],[23,4,28],[28,8,24]],'#8f9aa5');
-  else if(c<=57)g=`${alta(...chiara)}<g fill="#2f7fd1">${[11,16,21].map((x,i)=>`<circle cx="${x}" cy="${i%2?28.5:25.5}" r="1.1"/>`).join('')}</g>`;
+  else if(c<=57)g=`${alta(...chiara)}<g fill="#2f7fd1">${[[13.2,25.6],[19,27.8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.45"/>`).join('')}</g>`;
   // pioggia: più gocce e nuvola più scura man mano che aumenta
   else if(c===61)g=`${alta(...chiara)}${goccia(12.5,26,.8)}${goccia(19.5,27,.8)}`;
   else if(c===63)g=`${alta(...media)}${goccia(10.5,26)}${goccia(16.5,28)}${goccia(22.5,26)}`;
@@ -1432,9 +1432,14 @@ const dir8=d=>Number.isFinite(d)?PUNTI8[Math.round(((d%360)+360)%360/45)%8]:'';
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const hm=d=>d?d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'–';
 // il codice del tempo deve essere coerente con la pioggia mostrata accanto
+// sotto 0,5 mm in un'ora la pioggia conta poco: è pioviggine
+const PIOVIGGINE=.5,codPioggia=p=>p>=4?65:p>=1?63:p>=PIOVIGGINE?61:51;
+const nomePioggia=v=>v<PIOVIGGINE?'pioviggine':'pioggia '+intens(v);
+// simbolo già scelto dal modello: con meno di 0,5 mm nell'ora la pioggia diventa pioviggine
+const conPioviggine=(c,p)=>p>=.1&&p<PIOVIGGINE&&((c>=61&&c<=65)||(c>=80&&c<=82))?51:c;
 function coerente(c,p){
   if(!Number.isFinite(c))return c;
-  if(Number.isFinite(p)){if(p>=.2&&c<51)return p>=4?65:p>=1?63:61;if(p>=.2&&c>=61&&c<=65)return p>=4?65:p>=1?63:61;if(p<.1&&c>=51&&c<=67)return 3;if(p<.1&&c>=80&&c<=82)return 2}
+  if(Number.isFinite(p)){if(p>=.1&&(c<=65||(c>=80&&c<=82&&p<PIOVIGGINE)))return codPioggia(p);if(p<.1&&c>=51&&c<=67)return 3;if(p<.1&&c>=80&&c<=82)return 2}
   return c;
 }
 // valori di un'ora: temperatura all'ora t, pioggia e tempo dell'ora che segue (t, t+1]
@@ -1456,17 +1461,17 @@ function fraseHome(O){
   if(!O.length||!Number.isFinite(O[0].temp))return'Previsione non disponibile.';
   if(piove(W[0])){
     const f=O.findIndex(r=>!piove(r)),run=f<0?O:O.slice(0,f);
-    const cosa=W[0].code>=95?'Temporale in corso':`Pioggia ${intens(W[0].rain)} in corso`;
+    const cosa=W[0].code>=95?'Temporale in corso':`${cap(nomePioggia(W[0].rain))} in corso`;
     if(f<0)return`${cosa}, ancora per molte ore.`;
     return f<=12?`${cosa}, fino ${fino(O[f].t)} circa.`:`${cosa} per buona parte della giornata.`;
   }
   const i=W.findIndex(piove);
   if(i>0){
     const f=O.findIndex((r,j)=>j>i&&!piove(r)),run=O.slice(i,f<0?undefined:f);
-    return`Asciutto fino ${fino(O[i].t)}, poi ${tuono(run)?'temporali':'pioggia '+intens(max(run))}.`;
+    return`Asciutto fino ${fino(O[i].t)}, poi ${tuono(run)?'temporali':nomePioggia(max(run))}.`;
   }
   const j=O.findIndex((r,k)=>k>=12&&piove(r));
-  if(j<0)return`Niente pioggia nelle prossime ${O.length>=36?36:O.length} ore.`;
+  if(j<0)return`${O.some(r=>r.rain>=.1)?'Al più un po\' di pioviggine':'Niente pioggia'} nelle prossime ${O.length>=36?36:O.length} ore.`;
   return`Asciutto nelle prossime 12 ore. Pioggia possibile ${dalle(O[j].t)}.`;
 }
 function nomeLuogo(){
@@ -1513,10 +1518,11 @@ function renderHome(){
     if(H.length<20)continue;
     const mn=Math.min(...H.map(r=>r.temp)),mx=Math.max(...H.map(r=>r.temp)),pt=H.reduce((a,r)=>a+(Number.isFinite(r.rain)?r.rain:0),0);
     const gg=Math.max(0,...H.map(r=>r.gust).filter(Number.isFinite)),diurne=H.filter(r=>r.t.getHours()>=7&&r.t.getHours()<=19);
-    const bagnate=diurne.filter(r=>r.rain>=.2);
+    const bagnate=diurne.filter(r=>r.rain>=.2),chiare=diurne.filter(r=>r.code<=2||r.code===5).length,gocce=diurne.filter(r=>r.rain>=.1).length;
     let code;
     if(H.some(r=>r.code>=95))code=H.some(r=>r.code>=96)?96:95;
-    else if(bagnate.length>=2){const pm=Math.max(...bagnate.map(r=>r.rain));code=pm>=6?65:bagnate.length<5?(diurne.filter(r=>r.code<=2||r.code===5).length>=3?6:80):pm>=2.5?63:61}
+    else if(bagnate.length>=2){const pm=Math.max(...bagnate.map(r=>r.rain));code=pm>=6?65:bagnate.length<5?(chiare>=3?6:pm<PIOVIGGINE?51:80):pm>=2.5?63:pm<PIOVIGGINE&&pt<2?51:61}
+    else if(gocce>=3&&chiare<3)code=51;
     else code=cieloGiorno(diurne.map(r=>r.code));
     const nome=d===0?'Oggi':d===1?'Domani':cap(GG[giorno(d).getDay()])+' '+giorno(d).getDate();
     righe.push(`<div class="giorno"><span class="nome">${nome}</span><span class="ic">${iconaMeteo(code,false,40)}</span><span class="desc">${esc(descrMeteo(code))}</span><span class="tt"><b>${fmt(mx,0)}°</b> <span>${fmt(mn,0)}°</span></span><span class="pp${pt<.5?' zero':''}">${pt<.5?'niente pioggia':`${fmt(pt,pt<10?1:0)} mm di pioggia`}</span><span class="vv">raffiche fino a ${fmt(gg,0)} km/h</span></div>`);
@@ -1790,7 +1796,7 @@ function renderRadarHome(){
   if(S.fraseModello){
     const nt=elevazioneSole(new Date())<-.833,ico=c=>{$('h-ora').innerHTML=`${iconaMeteo(c,nt,64)}<div><span class="gradi">${fmt(S.oraTemp,0)}°</span><small>${esc(descrMeteo(c))}</small></div>`};
     if(S.oraHTML==null)S.oraHTML=$('h-ora').innerHTML;
-    if(ora>=.3&&!S.modelloPiove){$('h-frase').textContent=`Precipitazioni ${intensRad(ora)} in corso, secondo il radar.`;ico(ora>=4?65:ora>=1?63:61)}
+    if(ora>=.3&&!S.modelloPiove){$('h-frase').textContent=`Precipitazioni ${intensRad(ora)} in corso, secondo il radar.`;ico(codPioggia(ora))}
     else if(ora<.3&&S.modelloPiove){$('h-frase').textContent='Ora non piove.'+(arr>0?` Precipitazioni in arrivo tra circa ${lead[arr]} minuti.`:' Il radar non vede precipitazioni in arrivo nella prossima ora.');ico(3)}
     else{$('h-frase').textContent=S.fraseModello;$('h-ora').innerHTML=S.oraHTML}
   }
@@ -2056,7 +2062,7 @@ function iconaMeteo(c,n=false,s=26){
   // foschia: strisce che coprono in parte il sole (o la luna); nebbia: solo le strisce
   else if(c===5)g=`${at(astro,'translate(0 -3)')}${nebbia([[17,5,27],[21.5,7,25],[26,9,23]],'#8f9aa5')}`;
   else if(c===45||c===48)g=nebbia([[8,6,26],[13,4,28],[18,6,26],[23,4,28],[28,8,24]],'#8f9aa5');
-  else if(c<=57)g=`${alta(...chiara)}<g fill="#2f7fd1">${[11,16,21].map((x,i)=>`<circle cx="${x}" cy="${i%2?28.5:25.5}" r="1.1"/>`).join('')}</g>`;
+  else if(c<=57)g=`${alta(...chiara)}<g fill="#2f7fd1">${[[13.2,25.6],[19,27.8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.45"/>`).join('')}</g>`;
   // pioggia: più gocce e nuvola più scura man mano che aumenta
   else if(c===61)g=`${alta(...chiara)}${goccia(12.5,26,.8)}${goccia(19.5,27,.8)}`;
   else if(c===63)g=`${alta(...media)}${goccia(10.5,26)}${goccia(16.5,28)}${goccia(22.5,26)}`;
@@ -2135,24 +2141,27 @@ function riassunto(h,d){
   // simbolo del giorno, con le stesse regole di MeteoL: prima ora per ora, poi la giornata
   const ore=O.map(o=>{const p=val(h,PK,o.i)||0,sn=val(h,'snowfall',o.i)||0,tp=val(h,'thunderstorm_probability',o.i);
     let c=val(h,'weather_code',o.i);if(c==null)c=3;
-    if(p>=.1&&c<51)c=p>=4?65:p>=1?63:61;
+    // sotto 0,5 mm in un'ora la pioggia conta poco: è pioviggine
+    if(p>=.1&&(c<=65||(c>=80&&c<=82&&p<.5)))c=p>=4?65:p>=1?63:p>=.5?61:51;
     if(p<.1&&((c>=51&&c<=69)||(c>=71&&c<=77)||(c>=80&&c<=86)))c=3;
     if(tp>=40&&p>=.2&&c<95)c=95;
     c=affinaCodice(c,{cc:val(h,'cloud_cover',o.i),t:val(h,'temperature_2m',o.i),td:val(h,'dew_point_2m',o.i),sp:val(h,'wind_speed_10m',o.i),p,ph:val(h,'precipitation_high',o.i),tp,cape:val(h,'cape',o.i)});
     return{ora:o.ora,c,p,sn}});
   const giornoOre=ore.filter(x=>x.ora>=7&&x.ora<=19),bagnate=ore.filter(x=>x.p>=.2),pmax=Math.max(0,...bagnate.map(x=>x.p));
+  const chiare=giornoOre.filter(x=>x.c<=2||x.c===5).length,gocce=giornoOre.filter(x=>x.c===51).length;
   let code;
   if(ore.some(x=>x.c>=95))code=ore.some(x=>x.c>=96)?96:95;
   else if(bagnate.length>=2){const fn=neve/Math.max(pTot*.7,.01);
-    code=fn>=.8?(neve>=5?75:neve>=1.5?73:71):fn>=.2?68:pmax>=6?65:bagnate.length<5?(giornoOre.filter(x=>x.c<=2||x.c===5).length>=3?6:80):pmax>=2.5?63:61}
+    code=fn>=.8?(neve>=5?75:neve>=1.5?73:71):fn>=.2?68:pmax>=6?65:bagnate.length<5?(chiare>=3?6:pmax<.5?51:80):pmax>=2.5?63:pmax<.5&&pTot<2?51:61}
+  else if(gocce>=3&&chiare<3)code=51;
   else code=cieloGiorno(giornoOre.map(x=>x.c));
   const cond=descrMeteo(code),fz=fasce.join(' e ');
-  const gr=code>=95?'temporale':code>=71&&code<=77||code===85||code===86?'neve':code===68?'mista':code>=80?'rovesci':code>=51?'pioggia':code===45||code===48?'nebbia':code===5?'foschia':'cielo';
+  const gr=code>=95?'temporale':code>=71&&code<=77||code===85||code===86?'neve':code===68?'mista':code>=80?'rovesci':code>=51&&code<=57?'pioviggine':code>=51?'pioggia':code===45||code===48?'nebbia':code===5?'foschia':'cielo';
   let descr={temporale:`Rovesci e temporali ${fz||'a tratti'}`+(code===96?', anche intensi':''),neve:`Nevicate ${fz||'a tratti'}`,mista:`Pioggia mista a neve ${fz||'a tratti'}`,
-    rovesci:`Rovesci ${fz||'a tratti'}, con pause asciutte`,pioggia:`Piogge ${fz||'per gran parte del giorno'}`,nebbia:'Nebbia, soprattutto al mattino',foschia:'Aria umida e foschia, visibilità ridotta',
+    rovesci:`Rovesci ${fz||'a tratti'}, con pause asciutte`,pioggia:`Piogge ${fz||'per gran parte del giorno'}`,pioviggine:`Pioviggine ${fz||'a tratti'}`,nebbia:'Nebbia, soprattutto al mattino',foschia:'Aria umida e foschia, visibilità ridotta',
     cielo:{0:'Sole per tutta la giornata',1:'Bel tempo con qualche nube',2:'Sole a tratti, nubi spesso presenti',6:`Sole alternato a brevi piogge ${fz}`.trim(),3:'Cielo spesso nuvoloso, poco sole',4:'Cielo grigio per tutto il giorno'}[code]||''}[gr];
   let nota='';
-  if(['cielo','nebbia','foschia'].includes(gr)&&code!==6&&pTot>=.3){nota=`piogge deboli ${fz||'a tratti'}`;descr+=', '+nota}
+  if(['cielo','nebbia','foschia'].includes(gr)&&code!==6&&pTot>=.3){nota=`${pmax<.5?'pioviggine':'piogge deboli'} ${fz||'a tratti'}`;descr+=', '+nota}
   if(vMax>=39)descr+=', ventoso';
   const tipo=sfondoDi(code);
   const vento=vMax<2?'Calma di vento':vMax<20?'Vento debole':vMax<39?'Vento moderato':vMax<62?'Vento forte':'Burrasca';
@@ -2167,6 +2176,7 @@ function riassunto(h,d){
     const hs=ore.filter(x=>x.ora>=a&&x.ora<b),wet=hs.filter(x=>x.p>=.2);let c;
     if(hs.some(x=>x.c>=95))c=hs.some(x=>x.c>=96)?96:95;
     else if(wet.length>=2)c=moda(wet.map(x=>x.c));
+    else if(hs.filter(x=>x.c===51).length>=3)c=51;
     else c=cieloGiorno(hs.map(x=>x.c));
     return{nome,code:c,t:Math.round(tf()),notte:nome==='Sera'}});
   return{tmin,tmax,code,tipo,cond,nota,descr,vento:vento+da,raff,pioggia,nub,parti};
@@ -2343,7 +2353,7 @@ function solicino(c,x,y,su){c.save();c.strokeStyle='#ffd27a';c.fillStyle='#ffd27
   c.beginPath();const d=su?-1:1;c.moveTo(x,y-14+(su?0:-4));c.lineTo(x,y-6+(su?-4:0));c.stroke();
   c.beginPath();c.moveTo(x-5,y-10+d*4);c.lineTo(x,y-10-d*1);c.lineTo(x+5,y-10+d*4);c.stroke();c.restore()}
 // testo del post nello stesso formato dei post scritti a mano
-const EMO=c=>({0:'☀️',1:'🌤️',2:'⛅',6:'⛅',3:'🌥️',4:'☁️',5:'🌫️',45:'🌫️',48:'🌫️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌦️',82:'🌦️',95:'⛈️',96:'⛈️',68:'🌨️',71:'🌨️',73:'🌨️',75:'🌨️'}[c]||'🌥️');
+const EMO=c=>({0:'☀️',1:'🌤️',2:'⛅',6:'⛅',3:'🌥️',4:'☁️',5:'🌫️',45:'🌫️',48:'🌫️',51:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌦️',82:'🌦️',95:'⛈️',96:'⛈️',68:'🌨️',71:'🌨️',73:'🌨️',75:'🌨️'}[c]||'🌥️');
 function testoPost(D){
   const g0=giorno(D.g),r=D.r;
   return[`Meteo ${GG[g0.getDay()]} ${g0.getDate()} ${MESI[g0.getMonth()]} ${g0.getFullYear()} · ${D.area.etichetta}`,
