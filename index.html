@@ -2010,7 +2010,9 @@ const TIPI_AL=[['idro','idrogeologica'],['temp','temporali'],['idra','idraulica'
 const elenco=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L.at(-1);
 // una frase per ogni livello in vigore, dal più alto: "Arancione per vento", "Gialla idrogeologica e per temporali"
 const frasiAl=L=>[3,2,1].map(l=>{const n=I=>I.filter(i=>L[i]===l).map(i=>TIPI_AL[i][1]),per=n([1,3,4]);return[l,[...n([0,2]),...(per.length?['per '+elenco(per)]:[])]]}).filter(x=>x[1].length).map(([l,T])=>[l,`${LIV[l]} ${elenco(T)}`]);
-const testoAl=L=>{if(!L.some(l=>l>=0))return'Bollettino non ancora uscito';const F=frasiAl(L);return F.length?F.map((x,i)=>i?x[1].toLowerCase():x[1]).join(', '):'Nessuna'};
+// testo quando non ci sono livelli: bollettino non uscito, oppure uscito ma non letto
+const NON_USCITO='Bollettino non ancora uscito',NON_LETTO='Bollettino non disponibile al momento';let SENZA=NON_USCITO;
+const testoAl=L=>{if(!L.some(l=>l>=0))return SENZA;const F=frasiAl(L);return F.length?F.map((x,i)=>i?x[1].toLowerCase():x[1]).join(', '):'Nessuna'};
 const daLivelli=(L,testo)=>L.some(l=>l>=0)?{liv:L,max:Math.max(...L),testo:testo??testoAl(L)}:testo!=null&&testo!==testoAl(L)?{liv:L,max:-1,testo}:null;
 function simboloAllerta(c,k,l,cx,cy,R){
   const I=window.ICONE_ALLERTA[k],ink=l<0||l===3?'#fff':'#10233f';
@@ -2020,7 +2022,7 @@ function simboloAllerta(c,k,l,cx,cy,R){
 }
 // fila dei cinque simboli, poi il testo su una o due righe; se non c'è niente da colorare, solo il testo
 function rigaAllerte(c,al,x,cy,R,dim,x1){
-  const t=al?al.testo:'Bollettino non ancora uscito';
+  const t=al?al.testo:SENZA;
   if(al){TIPI_AL.forEach(([k],i)=>simboloAllerta(c,k,al.liv[i],x+R+i*(R*2+10),cy,R));x+=5*(R*2+10)+14}
   const m=x1-x;c.font=`700 ${dim}px 'Titillium Web'`;
   if(c.measureText(t).width<=m||!t.includes(' ')){testo(c,t,x,cy+dim*.34,adatta(c,t,m,dim,700),700);return}
@@ -2161,6 +2163,34 @@ async function previsione(a,corsa){
 function oreDelGiorno(h,d){const k=iso(giorno(d));return h.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(k)).map(([t,i])=>({ora:+t.slice(11,13),i}))}
 const val=(h,k,i)=>{const v=h[k]?.[i];return v==null||Number.isNaN(v)?null:+v};
 
+// quando piove, in parole: fasce 0 notte, 1 mattino, 2 pomeriggio, 3 sera
+function dicoFasce(F,ore){
+  if(F.length===4)return ore>=8?'per gran parte del giorno':'a più riprese';
+  if(F.length===3&&!F.includes(0))return'dal mattino';
+  if(F.length===3&&!F.includes(3))return'fino al pomeriggio';
+  return elenco(F.map(i=>['nella notte','al mattino','nel pomeriggio','in serata'][i]));
+}
+// con almeno tre fasce bagnate: da quando la pioggia aumenta (o cala) in modo netto
+function andamento(P,F){
+  if(F.length<3)return'';const m=A=>A.reduce((s,x)=>s+x,0)/A.length,da=['','dal mattino','dal pomeriggio','dalla sera'];
+  const su=[1,2,3].find(k=>P[k]>=3&&P[k]>=2*P[k-1]&&m(P.slice(k))>=2*m(P.slice(0,k)));if(su)return', in intensificazione '+da[su];
+  const giu=[1,2,3].find(k=>P[k-1]>=3&&P[k]<=P[k-1]/2&&m(P.slice(k))<=m(P.slice(0,k))/2);return giu?', in attenuazione '+da[giu]:'';
+}
+// pioggia del giorno secondo gli altri modelli, per dare un intervallo invece di un numero solo
+async function altriModelli(a,corsa,d,usato){
+  const L=await Promise.all(MODELLI.filter(([,n])=>n!==usato).map(async([dir,nome])=>{
+    for(const u of[corsa==='12'?`social/${dir}/`:null,`${dir}/a/`])if(u)try{
+      const x=await json(`${BASE}dati/${u}${a.id}.json`),ts=Date.parse(x.run.replace('Z',':00Z')),O=oreDelGiorno(x.hourly,d);
+      if(!Number.isFinite(ts)||Date.now()-ts>36*3600e3||O.length<22)continue;
+      return{nome,mm:O.reduce((s,o)=>s+(val(x.hourly,'precipitation',o.i)||0),0)}}catch(e){}
+    return null}));
+  return L.filter(Boolean);
+}
+// sotto i 10 mm arrotonda all'unità, sopra ai 5 mm
+function dicoMm(mm,altri){
+  const t=v=>v<10?Math.round(v):Math.round(v/5)*5,V=[mm,...altri],a=t(Math.min(...V)),b=t(Math.max(...V));
+  return b<1?'meno di 1 mm':a===b?`${Math.round(mm)||1} mm`:a<1?`fino a ${b} mm`:`${a}-${b} mm`;
+}
 function riassunto(h,d){
   const O=oreDelGiorno(h,d);if(O.length<18)return null;
   const T=O.map(o=>val(h,'temperature_2m',o.i)).filter(v=>v!=null);
@@ -2180,8 +2210,9 @@ function riassunto(h,d){
   const R=Math.max(0,...O.map(o=>val(h,'wind_gusts_10m',o.i)||0));
   const dirs=dg.map(o=>val(h,'wind_direction_10m',o.i)).filter(v=>v!=null);
   const dm=dirs.length?((Math.atan2(dirs.reduce((s,x)=>s+Math.sin(x*Math.PI/180),0),dirs.reduce((s,x)=>s+Math.cos(x*Math.PI/180),0))*180/Math.PI)+360)%360:null;
-  const fasce=[['nella notte',0,6],['al mattino',6,12],['nel pomeriggio',12,18],['in serata',18,24]]
-    .filter(([,a,b])=>O.filter(o=>o.ora>=a&&o.ora<b).reduce((s,o)=>s+(val(h,PK,o.i)||0),0)>=.3).map(f=>f[0]);
+  // fasce bagnate: almeno 0,3 mm e almeno il 5% della pioggia del giorno
+  const FP=[0,6,12,18].map(a=>somma(O.filter(o=>o.ora>=a&&o.ora<a+6),PK)),fasce=[0,1,2,3].filter(i=>FP[i]>=Math.max(.3,pTot*.05));
+  const quando=dicoFasce(fasce,O.filter(o=>(val(h,PK,o.i)||0)>=.2).length),piega=andamento(FP,fasce);
   // simbolo del giorno, con le stesse regole di MeteoL: prima ora per ora, poi la giornata
   const ore=O.map(o=>{const p=val(h,PK,o.i)||0,sn=val(h,'snowfall',o.i)||0,tp=val(h,'thunderstorm_probability',o.i);
     let c=val(h,'weather_code',o.i);if(c==null)c=3;
@@ -2199,10 +2230,10 @@ function riassunto(h,d){
     code=fn>=.8?(neve>=5?75:neve>=1.5?73:71):fn>=.2?68:pmax>=6?65:bagnate.length<5?(chiare>=3?6:pmax<.5?51:80):pmax>=2.5?63:pmax<.5&&pTot<2?51:61}
   else if(gocce>=3&&chiare<3)code=51;
   else code=cieloGiorno(giornoOre.map(x=>x.c));
-  const cond=descrMeteo(code),fz=fasce.join(' e ');
+  const cond=descrMeteo(code),fz=quando;
   const gr=code>=95?'temporale':code>=71&&code<=77||code===85||code===86?'neve':code===68?'mista':code>=80?'rovesci':code>=51&&code<=57?'pioviggine':code>=51?'pioggia':code===45||code===48?'nebbia':code===5?'foschia':'cielo';
-  let descr={temporale:`Rovesci e temporali ${fz||'a tratti'}`+(code===96?', anche intensi':''),neve:`Nevicate ${fz||'a tratti'}`,mista:`Pioggia mista a neve ${fz||'a tratti'}`,
-    rovesci:`Rovesci ${fz||'a tratti'}, con pause asciutte`,pioggia:`Piogge ${fz||'per gran parte del giorno'}`,pioviggine:`Pioviggine ${fz||'a tratti'}`,nebbia:'Nebbia, soprattutto al mattino',foschia:'Aria umida e foschia, visibilità ridotta',
+  let descr={temporale:`Rovesci e temporali ${fz||'a tratti'}`+(code===96?', anche intensi':''),neve:`Nevicate ${fz||'a tratti'}${piega}`,mista:`Pioggia mista a neve ${fz||'a tratti'}${piega}`,
+    rovesci:`Rovesci ${fz||'a tratti'}, con pause asciutte`,pioggia:`${fasce.length>2?'Pioggia':'Piogge'} ${fz||'a tratti'}${piega}`,pioviggine:`Pioviggine ${fz||'a tratti'}`,nebbia:'Nebbia, soprattutto al mattino',foschia:'Aria umida e foschia, visibilità ridotta',
     cielo:{0:'Sole per tutta la giornata',1:'Bel tempo con qualche nube',2:'Sole a tratti, nubi spesso presenti',6:`Sole alternato a brevi piogge ${fz}`.trim(),3:'Cielo spesso nuvoloso, poco sole',4:'Cielo grigio per tutto il giorno'}[code]||''}[gr];
   let nota='';
   if(['cielo','nebbia','foschia'].includes(gr)&&code!==6&&pTot>=.3){nota=`${pmax<.5?'pioviggine':'piogge deboli'} ${fz||'a tratti'}`;descr+=', '+nota}
@@ -2211,8 +2242,9 @@ function riassunto(h,d){
   const vento=vMax<2?'Calma di vento':vMax<20?'Vento debole':vMax<39?'Vento moderato':vMax<62?'Vento forte':'Burrasca';
   const da=dm!=null&&vMax>=6?' da '+PUNTI8[Math.round(dm/45)%8]:'';
   const raff=R>=40&&R>vMax*1.4?`raffiche fino a ${Math.round(R/5)*5} km/h`:'';
-  const pioggia=code>=71&&code<=77||code===85||code===86?{testo:`${neve<1?'meno di 1':Math.round(neve)} cm di neve`,sotto:fasce.join(' e ')}
-    :pTot<.3?{testo:'Assente',sotto:''}:{testo:`${pTot<1?'meno di 1':Math.round(pTot)} mm`,sotto:fasce.join(' e ')};
+  const sotto=fasce.length>2?'':quando;
+  const pioggia=code>=71&&code<=77||code===85||code===86?{testo:`${neve<1?'meno di 1':Math.round(neve)} cm di neve`,sotto}
+    :pTot<.3?{testo:'Assente',sotto:''}:{testo:`${pTot<1?'meno di 1':Math.round(pTot)} mm`,sotto};
   pioggia.mm=pTot;
   // tre fasce del giorno: simbolo e temperatura tipica (mattina alle 9, massima del pomeriggio, sera alle 21)
   const TT=o=>val(h,'temperature_2m',o.i),ora=k=>O.find(o=>o.ora===k);
@@ -2235,9 +2267,14 @@ const livello=t=>{t=String(t||'').toUpperCase();return /ROSSA/.test(t)?3:/ARANCI
 let BOLL=null;
 async function bollettino(){
   if(BOLL&&Date.now()-BOLL.preso<15*6e4)return BOLL;
+  // GitHub limita le letture dell'elenco: si tiene per 10 minuti, e se non risponde vale l'ultimo bollettino di oggi già visto
+  const salvato=leggi('boll');let f=salvato&&Date.now()-salvato.t<6e5?salvato.f:null;
+  if(!f)try{
   const tree=await json(`https://api.github.com/repos/${DPC_CRIT}/git/trees/master:files`);
   const nomi=(tree.tree||[]).map(x=>x.path).filter(n=>/^\d{8}_\d{4}\.json$/.test(n)).sort();if(!nomi.length)throw new Error('nessun bollettino');
-  const f=nomi.at(-1),m=/(\d{4})(\d{2})(\d{2})/.exec(f),dB=new Date(+m[1],+m[2]-1,+m[3]);
+  f=nomi.at(-1);ricorda('boll',{t:Date.now(),f});
+  }catch(e){if(salvato?.f?.startsWith(iso(giorno(0)).replace(/-/g,'')))f=salvato.f;else throw e}
+  const m=/(\d{4})(\d{2})(\d{2})/.exec(f),dB=new Date(+m[1],+m[2]-1,+m[3]);
   const meta=await json(`https://raw.githubusercontent.com/${DPC_CRIT}/master/files/${f}`);
   const rel0=Math.round((dB-giorno(0))/864e5),giorni={};
   for(const[k,off]of[['today',0],['tomorrow',1]]){const rel=rel0+off;if(rel<0||rel>2||!meta[k]?.topo_json)continue;
@@ -2332,7 +2369,7 @@ function disegnaCompleta(c,D,I,HH=H){
   const righe=[
     ['vento','Vento',r.vento,r.raff],
     [r.tipo==='neve'?'neve':'pioggia',r.tipo==='neve'?'Neve':'Pioggia',r.pioggia.testo,r.pioggia.sotto],
-    ['allerte','Allerte meteo-idro',D.al?D.al.testo:'Bollettino non ancora uscito',D.al?'':'esce di solito entro le 16'],
+    ['allerte','Allerte meteo-idro',D.al?D.al.testo:SENZA,D.al||SENZA===NON_LETTO?'':'esce di solito entro le 16'],
   ];
   righe.forEach(([k,et,v,sotto],i)=>{const y=py+46+i*100;
     simboloRiga(c,k,116,y+16);testo(c,et,176,y-4,28,400,'rgba(255,255,255,.75)');
@@ -2372,7 +2409,7 @@ function disegnaEssenziale(c,D,I,HH=H){
   const righe=[
     ['vento','Vento',r.vento,r.raff],
     [r.tipo==='neve'?'neve':'pioggia',r.tipo==='neve'?'Neve':'Pioggia',r.pioggia.testo,r.pioggia.sotto],
-    ['allerte','Allerte meteo-idro',D.al?D.al.testo:'Bollettino non ancora uscito',D.al?'':'di solito viene pubblicato entro le 16'],
+    ['allerte','Allerte meteo-idro',D.al?D.al.testo:SENZA,D.al||SENZA===NON_LETTO?'':'di solito viene pubblicato entro le 16'],
   ];
   righe.forEach(([k,et,v,sotto],i)=>{const y=py+60+i*140;
     simboloRiga(c,k,120,y+20);testo(c,et,180,y-6,30,400,'rgba(255,255,255,.75)');
@@ -2403,7 +2440,7 @@ function testoPost(D){
     r.pioggia.testo!=='Assente'?`${(r.code>=71&&r.code<=77)||r.code===85||r.code===86?'❄️':'💧'} ${r.pioggia.testo}${r.pioggia.sotto?', '+r.pioggia.sotto:''}`:null,
     (()=>{const at=albaTramonto(D.area.lat,D.area.lon,giorno(D.g));return`🌅 Alba ${at.alba} · 🌇 Tramonto ${at.tramonto}`})(),
     'Allerte meteo-idro:',
-    !D.al?'⚪ Bollettino non ancora uscito':D.al.testo===testoAl(D.al.liv)&&D.al.max>0?frasiAl(D.al.liv).map(([l,t])=>`${LIV_EMO[l]} ${t}`).join('\n'):`${LIV_EMO[D.al.max]||'⚪'} ${D.al.testo}`].filter(x=>x!=null).join('\n');
+    !D.al?'⚪ '+SENZA:D.al.testo===testoAl(D.al.liv)&&D.al.max>0?frasiAl(D.al.liv).map(([l,t])=>`${LIV_EMO[l]} ${t}`).join('\n'):`${LIV_EMO[D.al.max]||'⚪'} ${D.al.testo}`].filter(x=>x!=null).join('\n');
 }
 
 // ---------------------------------------------------------------- flusso
@@ -2441,12 +2478,16 @@ async function aggiorna(){
     const P=await previsione(a,$('so-corsa').value);if(gen!==GEN)return;
     const r=riassunto(P.h,G);if(!r)throw new Error('questo giorno non è ancora coperto dalla previsione');
     const M=memorizza(a,P.h),ieri=M[iso(giorno(G-1))],tend=ieri==null?null:r.tmax-ieri>=2?1:ieri-r.tmax>=2?-1:0;
-    let al=null;try{al=await allerte(a,G)}catch(e){}
+    let al=null,letto=true;const mmAltri=/mm$/.test(r.pioggia.testo)?altriModelli(a,$('so-corsa').value,G,P.modello):Promise.resolve([]);
+    try{al=await allerte(a,G)}catch(e){letto=false}
+    const altri=await mmAltri;if(altri.length)r.pioggia.testo=dicoMm(r.pioggia.mm,altri.map(x=>x.mm));
     if(gen!==GEN)return;
+    SENZA=letto?NON_USCITO:NON_LETTO;
     AUTO={area:a,g:G,r,modello:P.modello,al,tend,run:P.run};const MM=leggi(chiaveMod(AUTO));riempiModifiche(AUTO,MM);if(MM&&Object.keys(MM).length)$('so-ed-box').open=true;mostra();
     const run=new Date(P.run);
     $('so-stato').textContent=`${P.modello}, corsa delle ${String(run.getUTCHours()).padStart(2,'0')} UTC del ${run.getUTCDate()}/${run.getUTCMonth()+1}`+(P.n?(P.n===1?', un punto del modello nella zona':`, mediana di ${P.n} punti del modello nella zona`):'')+'.'
-      +($('so-corsa').value==='12'&&!P.salvata?' La corsa delle 12 salvata non c\'è per questa zona: uso l\'ultima.':'')+(al?'':' Allerte: bollettino per questo giorno non ancora disponibile.');
+      +($('so-corsa').value==='12'&&!P.salvata?' La corsa delle 12 salvata non c\'è per questa zona: uso l\'ultima.':'')+(altri.length?` Pioggia: intervallo tra ${elenco([P.modello,...altri.map(x=>x.nome)])}.`:'')
+      +(al?'':letto?' Allerte: bollettino per questo giorno non ancora uscito.':' Allerte: non riesco a leggere il bollettino adesso. Riprova tra qualche minuto o controlla la scheda Allerte.');
   }catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}
 }
 const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}${$('so-formato').value==='storia'?' storia':''}.png`:'meteo.png';
