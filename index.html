@@ -205,7 +205,7 @@ table{border-collapse:collapse;font-size:13px;width:100%}
 #v-pre .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .al-roma{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:10px 0 6px}
 .al-card{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:#f8fafc}.al-card h3{margin:0 0 8px;font-size:18px}
-.al-chips{display:flex;flex-wrap:wrap;gap:6px}.al-chip{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:var(--r);border:1px solid #0002;font-size:14px;min-width:120px}.al-chip b{font-size:15px}
+.al-chips{display:flex;flex-wrap:wrap;gap:6px}.al-chip{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:var(--r);border:1px solid #0002;font-size:14px;min-width:120px}.al-chip b{font-size:15px}.al-ico{vertical-align:-5px;margin-right:6px}table.al th .al-ico{margin:0}
 .al-0{background:#e8f5e9}.al-1{background:#ffe94d}.al-2{background:#ff9f1c}.al-3{background:#e53935;color:#fff}.al-x{background:#eef1f5}
 table.al th,table.al td{text-align:center;padding:6px 8px;border:1px solid #ccc;white-space:normal;font-size:14px}table.al td:first-child,table.al th:first-child{text-align:left}
 table.al{table-layout:fixed}table.al col.z{width:31%}
@@ -305,6 +305,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
 #v-social .ed{border:1px solid #dce2e8;border-radius:8px;padding:8px 10px}#v-social .ed summary{cursor:pointer;font-weight:600;font-size:15px}
 #v-social .ed-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#v-social .ed-griglia .largo{grid-column:1/-1}#v-social .ed-griglia label{font-size:13px}#v-social .ed-griglia input,#v-social .ed-griglia select{font-size:15px;padding:6px 8px}
 #v-social .ed-fasce{display:grid;grid-template-columns:auto minmax(0,1fr) 64px;gap:6px 8px;align-items:center;font-size:14px}#v-social .ed-fasce b{font-size:13px;font-weight:600}#v-social .ed-fasce select,#v-social .ed-fasce input{width:100%;min-width:0;margin:0}
+#v-social .ed-allerte{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px}#v-social .ed-allerte b{font-size:13px;font-weight:600}#v-social .ed-allerte select{width:100%;min-width:0;margin:0}#v-social .ed-allerte small{grid-column:1/-1;color:#5b6672}#v-social .ed-al{display:flex;align-items:center;gap:8px}#v-social .ed-al canvas{width:30px;height:30px}
 #v-social .scelte{display:grid;gap:10px}
 #v-social .so-azioni{display:grid;gap:8px;grid-template-columns:1fr 1fr}#v-social .so-azioni .tutta{grid-column:1/-1}
 </style>
@@ -565,7 +566,15 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
         <label class="largo">Dettaglio vento<input id="so-ed-raff" placeholder="es. raffiche fino a 60 km/h"></label>
         <label class="largo">Pioggia<input id="so-ed-pio"></label>
         <label class="largo">Dettaglio pioggia<input id="so-ed-piosotto" placeholder="es. nel pomeriggio"></label>
-        <label class="largo">Livello di allerta<select id="so-ed-allv"><option value="-1">Bollettino non ancora uscito</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select></label>
+        <div class="largo ed-allerte" role="group" aria-label="Allerte per tipo">
+          <b>Allerte</b><b>Colore</b>
+          <span class="ed-al"><canvas id="so-al-a0" width="64" height="64" aria-hidden="true"></canvas>Idrogeologica</span><select id="so-ed-a0" aria-label="Allerta: Idrogeologica"><option value="-1">Non colorata</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select>
+          <span class="ed-al"><canvas id="so-al-a1" width="64" height="64" aria-hidden="true"></canvas>Temporali</span><select id="so-ed-a1" aria-label="Allerta: Temporali"><option value="-1">Non colorata</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select>
+          <span class="ed-al"><canvas id="so-al-a2" width="64" height="64" aria-hidden="true"></canvas>Idraulica</span><select id="so-ed-a2" aria-label="Allerta: Idraulica"><option value="-1">Non colorata</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select>
+          <span class="ed-al"><canvas id="so-al-a3" width="64" height="64" aria-hidden="true"></canvas>Vento</span><select id="so-ed-a3" aria-label="Allerta: Vento"><option value="-1">Non colorata</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select>
+          <span class="ed-al"><canvas id="so-al-a4" width="64" height="64" aria-hidden="true"></canvas>Neve</span><select id="so-ed-a4" aria-label="Allerta: Neve"><option value="-1">Non colorata</option><option value="0">Verde · nessuna</option><option value="1">Gialla</option><option value="2">Arancione</option><option value="3">Rossa</option></select>
+          <small>Le prime tre arrivano dal bollettino. Vento e neve partono verdi: se la Regione Lazio emette un avviso, cambiali tu.</small>
+        </div>
         <label class="largo">Testo dell'allerta<input id="so-ed-allt" placeholder="es. Gialla per vento"></label>
       </div>
       <button type="button" id="so-ed-reset">Torna ai valori automatici</button>
@@ -584,7 +593,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
   <p class="nota" id="al-info">Caricamento…</p>
   <div id="al-roma" class="al-roma"></div>
   <div id="al-tab" class="scroll"></div>
-  <h2 style="margin-top:22px">Allerte per vento e neve</h2>
+  <h2 style="margin-top:22px"><span id="al-vn"></span>Allerte per vento e neve</h2>
   <p class="nota">Le allerte per vento e neve non sono nel bollettino di criticità nazionale: le emette la Regione Lazio con i propri avvisi, che il sito della Regione non permette di leggere automaticamente da questa pagina. Consultali qui:</p>
   <p class="rt-link"><a class="bottone sec" href="https://www.regione.lazio.it/protezione-civile/centro-funzionale-regionale/bollettini-allertamenti" target="_blank" rel="noopener">Allertamenti della Regione Lazio</a><a class="bottone sec" href="https://www.regione.lazio.it/protezione-civile/centro-funzionale-regionale/bollettini-criticita-idrogeologica-idraulica" target="_blank" rel="noopener">Bollettini di criticità della Regione Lazio</a></p>
   <div id="al-vig" class="al-vig"></div>
@@ -1247,6 +1256,15 @@ addEventListener('hashchange',vista);
 const DPC_CRIT='pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica',DPC_VIG='pcm-dpc/DPC-Bollettini-Vigilanza-Meteorologica';
 const ZONE_LAZIO=['Bacini Costieri Nord','Bacino Medio Tevere','Appennino di Rieti','Bacini di Roma','Aniene','Bacini Costieri Sud','Bacino del Liri'];
 const COMUNI_LAZIO=['Roma','Viterbo','Rieti','Latina','Frosinone','Tivoli','Subiaco','Sora','Cassino','Terracina','Fondi','Formia','Anzio','Velletri','Civitavecchia','Fiumicino','Guidonia Montecelio','Pomezia'];
+// simboli dei tipi di allerta (riquadro 24x24): f parti piene, s linee. Li usa anche la grafica social
+const ICONE_ALLERTA=window.ICONE_ALLERTA={
+  idro:{f:'M1.5 21.5V5C6 5 7.6 8.4 9.6 12.4S15.6 20 22.5 21.5zM13.6 4.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM19.2 10.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z'},
+  temp:{f:'M6.5 14a4.2 4.2 0 0 1-.4-8.4A6 6 0 0 1 17.6 6a4 4 0 0 1 .4 8h-3.2l1.2-2.6h-4.4L9.4 14zM12.4 12.6h2.9l-1.9 3.7h2.9L10.6 23l1.6-5H9.6z'},
+  idra:{f:'M12 2.5 3.8 9.6h2.4v5h3.9v-3.4h3.8v3.4h3.9v-5h2.4z',s:'M2 17.6c1.7 0 1.7-1.3 3.3-1.3s1.7 1.3 3.4 1.3 1.6-1.3 3.3-1.3 1.7 1.3 3.3 1.3 1.7-1.3 3.4-1.3 1.6 1.3 3.3 1.3M2 21.8c1.7 0 1.7-1.3 3.3-1.3s1.7 1.3 3.4 1.3 1.6-1.3 3.3-1.3 1.7 1.3 3.3 1.3 1.7-1.3 3.4-1.3 1.6 1.3 3.3 1.3'},
+  vento:{s:'M2 8.5h11.2a3 3 0 1 0-2.9-3.8M2 12.5h16.6a3.1 3.1 0 1 1-3 4M2 16.5h8.2a2.5 2.5 0 1 1-2.4 3.2'},
+  neve:{s:'M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17M9.4 3.6 12 6.2l2.6-2.6M9.4 20.4 12 17.8l2.6 2.6M3.4 10.4 7 9.1l-.7-3.6M20.6 13.6 17 14.9l.7 3.6M20.6 10.4 17 9.1l.7-3.6M3.4 13.6 7 14.9l-.7 3.6'}};
+const icoAl=(k,l=22)=>{const i=ICONE_ALLERTA[k];return`<svg class="al-ico" viewBox="0 0 24 24" width="${l}" height="${l}" aria-hidden="true">${i.f?`<path d="${i.f}" fill="currentColor"/>`:''}${i.s?`<path d="${i.s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg>`};
+const TIPI_ICO=['idro','temp','idra'];
 const RISCHI=[['Per rischio idrogeologico','Idrogeologica'],['Per rischio temporali','Idrogeologica per temporali'],['Per rischio idraulico','Idraulica']];
 const NOMI_LIV=['Nessuna allerta','Allerta gialla','Allerta arancione','Allerta rossa'],COL_LIV=['#e8f5e9','#ffe94d','#ff9f1c','#e53935'];
 const livello=t=>{t=String(t||'').toUpperCase();return /ROSSA/.test(t)?3:/ARANCIONE/.test(t)?2:/GIALLA/.test(t)?1:/NESSUNA|ASSENZA|VERDE/.test(t)?0:null};
@@ -1313,7 +1331,7 @@ function caricaAllerte(forza=false){
   ALLERTE_P.then(renderAllerte).catch(e=>{ALLERTE_P=null;$('al-info').textContent='Allerte non disponibili ('+e.message+'). Consulta i collegamenti ufficiali più sotto.'});
   return ALLERTE_P;
 }
-const chipLiv=(tit,l,extra='')=>`<span class="al-chip al-${l==null?'x':l}"><span>${esc(tit)}</span><b>${l==null?'n.d.':NOMI_LIV[l]}</b>${extra}</span>`;
+const chipLiv=(tit,l,ico,extra='')=>`<span class="al-chip al-${l==null?'x':l}"><span>${ico?icoAl(ico):''}${esc(tit)}</span><b>${l==null?'n.d.':NOMI_LIV[l]}</b>${extra}</span>`;
 const maxRoma=(Z,j)=>{const ls=(Z||[]).filter(z=>z.roma).map(z=>z.liv[j]).filter(v=>v!=null);return ls.length?Math.max(...ls):null};
 function renderAllerte(A){
   const dB=A.dataBol,rel=diffGiorni(dB);
@@ -1321,9 +1339,9 @@ function renderAllerte(A){
   const card=r=>{const Z=A.giorni[r];
     if(!Z)return`<div class="al-card"><h3>Roma Capitale, ${NOME_REL(r).toLowerCase()}</h3><p class="nota" style="margin:0">Il bollettino per ${r===1?'domani':'questo giorno'} non è ancora uscito: di solito viene pubblicato entro le 16.</p></div>`;
     const zr=Z.filter(z=>z.roma);
-    return`<div class="al-card"><h3>Roma Capitale, ${NOME_REL(r).toLowerCase()}</h3><div class="al-chips">${RISCHI.map((x,j)=>chipLiv(x[1],maxRoma(Z,j))).join('')}</div><p class="nota" style="margin:8px 0 0">Zone di allerta che comprendono Roma: ${esc(zr.map(z=>z.zona).join(', ')||'–')}</p></div>`};
+    return`<div class="al-card"><h3>Roma Capitale, ${NOME_REL(r).toLowerCase()}</h3><div class="al-chips">${RISCHI.map((x,j)=>chipLiv(x[1],maxRoma(Z,j),TIPI_ICO[j])).join('')}</div><p class="nota" style="margin:8px 0 0">Zone di allerta che comprendono Roma: ${esc(zr.map(z=>z.zona).join(', ')||'–')}</p></div>`};
   $('al-roma').innerHTML=card(0)+card(1);
-  $('al-tab').innerHTML=[0,1].filter(r=>A.giorni[r]).map(r=>{const Z=A.giorni[r];return`<table class="al pre"><caption>${NOME_REL(r)}, zone di allerta del Lazio</caption><colgroup><col class="z"><col><col><col></colgroup><tr><th>Zona</th>${RISCHI.map(x=>`<th>${x[1]}</th>`).join('')}</tr>`+
+  $('al-tab').innerHTML=[0,1].filter(r=>A.giorni[r]).map(r=>{const Z=A.giorni[r];return`<table class="al pre"><caption>${NOME_REL(r)}, zone di allerta del Lazio</caption><colgroup><col class="z"><col><col><col></colgroup><tr><th>Zona</th>${RISCHI.map((x,j)=>`<th>${icoAl(TIPI_ICO[j])}<br>${x[1]}</th>`).join('')}</tr>`+
     Z.map(z=>`<tr><td>${z.roma?'<b>':''}${esc(z.zona)}${z.roma?'</b> <small>(Roma)</small>':''}</td>${z.liv.map((l,j)=>`<td class="al-${l==null?'x':l}" title="${esc(z.testo[j])}">${l==null?'n.d.':NOMI_LIV[l]}</td>`).join('')}</tr>`).join('')+'</table>'}).join('');
   // bollettino di vigilanza meteorologica per Roma
   const V=A.vig;let h='';
@@ -1337,6 +1355,7 @@ function renderAllerte(A){
     if(testi)h+=`<details class="vig-testo"><summary>Testo completo del bollettino nazionale</summary>${testi}</details>`;
   }
   $('al-vig').innerHTML=h;
+  $('al-vn').innerHTML=icoAl('vento',26)+icoAl('neve',26);
   try{bannerAllerte(A)}catch(e){console.error(e)}
   const mx=Math.max(-1,...[0,1,2].map(j=>maxRoma(A.giorni[0],j)).filter(v=>v!=null));
   $('tab-all').innerHTML=`Allerte${mx>=0?`<span class="pallino" style="background:${COL_LIV[mx]}" title="Roma oggi: ${NOMI_LIV[mx]}"></span>`:''}`;
@@ -1985,6 +2004,30 @@ const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','ag
 const PUNTI8=['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-ovest'];
 const RISCHI=[['Per rischio idrogeologico','idrogeologico'],['Per rischio temporali','temporali'],['Per rischio idraulico','idraulico']];
 const LIV=['Nessuna','Gialla','Arancione','Rossa'],LIV_COL=['#3fbf6a','#ffd400','#ff8c1a','#e53935'],LIV_EMO=['🟢','🟡','🟠','🔴'];
+// i cinque tipi di allerta della grafica: i primi tre dal bollettino, vento e neve partono verdi e si cambiano a mano. Livello -1: non colorata
+const TIPI_AL=[['idro','rischio idrogeologico'],['temp','temporali'],['idra','rischio idraulico'],['vento','vento'],['neve','neve']];
+const elenco=L=>L.join(', ').replace(/, ([^,]*)$/,' e $1');
+// una frase per ogni livello in vigore, dal più alto; la parola "rischio" si dice una volta sola
+const frasiAl=L=>[3,2,1].map(l=>[l,[0,2,1,3,4].filter(i=>L[i]===l).map(i=>i===2&&L[0]===l?'idraulico':TIPI_AL[i][1])]).filter(x=>x[1].length).map(([l,T])=>[l,`${LIV[l]} per ${elenco(T)}`]);
+const testoAl=L=>{if(!L.some(l=>l>=0))return'Bollettino non ancora uscito';const F=frasiAl(L);return F.length?F.map((x,i)=>i?x[1].toLowerCase():x[1]).join(', '):'Nessuna'};
+const daLivelli=(L,testo)=>L.some(l=>l>=0)?{liv:L,max:Math.max(...L),testo:testo??testoAl(L)}:testo!=null&&testo!==testoAl(L)?{liv:L,max:-1,testo}:null;
+function simboloAllerta(c,k,l,cx,cy,R){
+  const I=window.ICONE_ALLERTA[k],ink=l<0||l===3?'#fff':'#10233f';
+  c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=l<0?'rgba(255,255,255,.16)':LIV_COL[l];c.fill();
+  const z=R*1.28/24;c.translate(cx-12*z,cy-12*z);c.scale(z,z);c.fillStyle=c.strokeStyle=ink;c.lineWidth=2;c.lineCap=c.lineJoin='round';
+  if(I.f)c.fill(new Path2D(I.f));if(I.s)c.stroke(new Path2D(I.s));c.restore();
+}
+// fila dei cinque simboli, poi il testo su una o due righe; se non c'è niente da colorare, solo il testo
+function rigaAllerte(c,al,x,cy,R,dim,x1){
+  const t=al?al.testo:'Bollettino non ancora uscito';
+  if(al){TIPI_AL.forEach(([k],i)=>simboloAllerta(c,k,al.liv[i],x+R+i*(R*2+10),cy,R));x+=5*(R*2+10)+14}
+  const m=x1-x;c.font=`700 ${dim}px 'Titillium Web'`;
+  if(c.measureText(t).width<=m||!t.includes(' ')){testo(c,t,x,cy+dim*.34,adatta(c,t,m,dim,700),700);return}
+  // due righe: il corpo più grande che ci sta
+  let d=Math.round(dim*.7);const righe=()=>{c.font=`700 ${d}px 'Titillium Web'`;const A=[];let r='';for(const p of t.split(' ')){const q=r?r+' '+p:p;if(r&&c.measureText(q).width>m){A.push(r);r=p}else r=q}A.push(r);return A};
+  while(d>18&&righe().length>2)d--;
+  const A=righe(),h=d*1.14;A.forEach((l,i)=>testo(c,l,x,cy+d*.34+(i-(A.length-1)/2)*h,d,700));
+}
 const $=id=>document.getElementById(id);
 const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const slugId=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -2207,9 +2250,7 @@ async function allerte(a,d){
   const mie=Z.filter(z=>a.comune?(z.p['Comuni']||[]).some(c=>norm(c)==='roma')||z.R.some(r=>dentro(r,a.lon,a.lat)):z.R.some(r=>dentro(r,a.lon,a.lat)));
   if(!mie.length)return null;
   const L=RISCHI.map(([k,nome])=>({nome,liv:Math.max(...mie.map(z=>livello(z.p[k])??0))}));
-  const max=Math.max(...L.map(x=>x.liv));
-  const tipi=L.filter(x=>x.liv===max&&max>0).map(x=>x.nome);
-  return{max,testo:max===0?'Nessuna':`${LIV[max]} per rischio ${tipi.join(', ').replace(/, ([^,]*)$/,' e $1')}`};
+  return daLivelli([...L.map(x=>x.liv),0,0]);
 }
 
 // ---------------------------------------------------------------- alba e tramonto
@@ -2296,9 +2337,8 @@ function disegnaCompleta(c,D,I,HH=H){
     simboloRiga(c,k,116,y+16);testo(c,et,176,y-4,28,400,'rgba(255,255,255,.75)');
     c.font="400 28px 'Titillium Web'";const ew=c.measureText(et).width;
     if(sotto)testo(c,sotto,W-80,y-4,adatta(c,sotto,W-80-176-ew-30,26,400),400,'rgba(255,255,255,.7)','right');
-    let vx=176;
-    if(k==='allerte'&&D.al){c.fillStyle=LIV_COL[D.al.max];c.beginPath();c.arc(vx+14,y+26,13,0,7);c.fill();vx+=38}
-    testo(c,v,vx,y+40,adatta(c,v,W-130-vx,42,700),700);
+    if(k==='allerte')rigaAllerte(c,D.al,176,D.al?y+34:y+26,28,42,W-76);
+    else testo(c,v,176,y+40,adatta(c,v,W-130-176,42,700),700);
     if(i<2){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(84,y+66,W-168,2)}
   });
   testo(c,'MeteoL · previsioni su misura',W/2,H-24,26,600,'rgba(255,255,255,.85)','center');
@@ -2335,9 +2375,8 @@ function disegnaEssenziale(c,D,I,HH=H){
   ];
   righe.forEach(([k,et,v,sotto],i)=>{const y=py+60+i*140;
     simboloRiga(c,k,120,y+20);testo(c,et,180,y-6,30,400,'rgba(255,255,255,.75)');
-    let vx=180;
-    if(k==='allerte'&&D.al){c.fillStyle=LIV_COL[D.al.max];c.beginPath();c.arc(vx+16,y+28,15,0,7);c.fill();vx+=44}
-    testo(c,v,vx,y+44,adatta(c,v,W-140-vx,46,700),700);
+    if(k==='allerte')rigaAllerte(c,D.al,180,D.al?y+46:y+28,31,46,W-76);
+    else testo(c,v,180,y+44,adatta(c,v,W-140-180,46,700),700);
     if(sotto)testo(c,sotto,180,y+82,adatta(c,sotto,W-260,28,400),400,'rgba(255,255,255,.7)');
     if(i<2){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(84,y+102,W-168,2)}
   });
@@ -2363,27 +2402,30 @@ function testoPost(D){
     r.pioggia.testo!=='Assente'?`${(r.code>=71&&r.code<=77)||r.code===85||r.code===86?'❄️':'💧'} ${r.pioggia.testo}${r.pioggia.sotto?', '+r.pioggia.sotto:''}`:null,
     (()=>{const at=albaTramonto(D.area.lat,D.area.lon,giorno(D.g));return`🌅 Alba ${at.alba} · 🌇 Tramonto ${at.tramonto}`})(),
     'Allerte meteo-idro:',
-    D.al?`${LIV_EMO[D.al.max]} ${D.al.testo}`:'⚪ Bollettino non ancora uscito'].filter(x=>x!=null).join('\n');
+    !D.al?'⚪ Bollettino non ancora uscito':D.al.testo===testoAl(D.al.liv)&&D.al.max>0?frasiAl(D.al.liv).map(([l,t])=>`${LIV_EMO[l]} ${t}`).join('\n'):`${LIV_EMO[D.al.max]||'⚪'} ${D.al.testo}`].filter(x=>x!=null).join('\n');
 }
 
 // ---------------------------------------------------------------- flusso
 let G=0,ULT=null,AUTO=null,GEN=0;
 // ---- modifiche a mano: si applicano sopra i valori automatici e si salvano per zona, giorno e corsa
-const ED=['tipo','cond','descr','tmin','tmax','tend','vento','raff','pio','piosotto','allv','allt','p0','p1','p2','t0','t1','t2'];
+const ED=['tipo','cond','descr','tmin','tmax','tend','vento','raff','pio','piosotto','a0','a1','a2','a3','a4','allt','p0','p1','p2','t0','t1','t2'];
 const chiaveMod=D=>`mod:${D.area.id}:${iso(giorno(D.g))}:${D.run}`;
 function valoriAuto(D){const r=D.r;return{tipo:String(r.code),cond:r.cond,descr:r.descr,tmin:r.tmin,tmax:r.tmax,tend:D.tend==null?'':String(D.tend),vento:r.vento,raff:r.raff||'',
-  pio:r.pioggia.testo,piosotto:r.pioggia.sotto||'',allv:D.al?String(D.al.max):'-1',allt:D.al?D.al.testo:'Bollettino non ancora uscito',
+  pio:r.pioggia.testo,piosotto:r.pioggia.sotto||'',...Object.fromEntries(TIPI_AL.map((_,i)=>['a'+i,String(D.al?.liv[i]??-1)])),allt:testoAl(D.al?.liv||[]),
   ...Object.fromEntries((r.parti||[]).flatMap((p,i)=>[['p'+i,String(p.code)],['t'+i,Number.isFinite(p.t)?p.t:'']]))}}
+const livelliDi=v=>TIPI_AL.map((_,i)=>+v['a'+i]);
 function conModifiche(D,M){
-  if(!M||!Object.keys(M).length)return D;const v={...valoriAuto(D),...M},al=+v.allv;
-  return{...D,tend:v.tend===''?null:+v.tend,al:al<0?null:{max:al,testo:v.allt},
+  if(!M||!Object.keys(M).length)return D;const v={...valoriAuto(D),...M};
+  return{...D,tend:v.tend===''?null:+v.tend,al:daLivelli(livelliDi(v),M.allt),
     r:{...D.r,code:+v.tipo,tipo:sfondoDi(+v.tipo),cond:v.cond,descr:v.descr,tmin:v.tmin===''?D.r.tmin:+v.tmin,tmax:v.tmax===''?D.r.tmax:+v.tmax,vento:v.vento,raff:v.raff,pioggia:{...D.r.pioggia,testo:v.pio,sotto:v.piosotto},
       parti:(D.r.parti||[]).map((p,i)=>({...p,code:+v['p'+i],t:v['t'+i]===''?p.t:+v['t'+i]}))}};
 }
 // il modello può dare un simbolo che non è nell'elenco: lo aggiungo, così il menu non resta vuoto
 function opzione(sel,c){if(c!=null&&![...sel.options].some(o=>o.value===String(c)))sel.add(new Option(descrMeteo(+c),c))}
-function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};['tipo','p0','p1','p2'].forEach(k=>opzione($('so-ed-'+k),v[k]));ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''});$('so-ed-cond').dataset.v=descrMeteo(+v.tipo)}
-function leggiModifiche(){const A=valoriAuto(AUTO),M={};ED.forEach(k=>{const x=$('so-ed-'+k).value;if(String(x)!==String(A[k]??''))M[k]=x});return M}
+function riempiModifiche(D,M){const v={...valoriAuto(D),...(M||{})};v.allt=M?.allt??testoAl(livelliDi(v));['tipo','p0','p1','p2'].forEach(k=>opzione($('so-ed-'+k),v[k]));ED.forEach(k=>{$('so-ed-'+k).value=v[k]??''});$('so-ed-cond').dataset.v=descrMeteo(+v.tipo);$('so-ed-allt').dataset.v=testoAl(livelliDi(v));simboliEditor()}
+// i simboli accanto ai menu, con il colore scelto
+function simboliEditor(){TIPI_AL.forEach(([k],i)=>{const t=$('so-al-a'+i),c=t.getContext('2d'),l=+$('so-ed-a'+i).value;c.clearRect(0,0,64,64);if(l<0){c.fillStyle='#7f8b97';c.beginPath();c.arc(32,32,31,0,7);c.fill()}simboloAllerta(c,k,l,32,32,31)})}
+function leggiModifiche(){const A=valoriAuto(AUTO),M={};A.allt=testoAl(TIPI_AL.map((_,i)=>+$('so-ed-a'+i).value));ED.forEach(k=>{const x=$('so-ed-'+k).value;if(String(x)!==String(A[k]??''))M[k]=x});return M}
 async function immaginiDi(D){const[ic,lg,...parti]=await Promise.all([immagine(D.r.code,380),immagine(2,72),...(D.r.parti||[]).map(p=>immagine(p.code,92,p.notte))]);return{ic,lg,parti}}
 async function mostra(){const M=leggi(chiaveMod(AUTO));const D={...conModifiche(AUTO,M),stile:$('so-stile').value};ULT=D;const I=await immaginiDi(D);if(ULT!==D)return;
   const tela=$('so-tela'),HH=FORMATI[$('so-formato').value]||1350;if(tela.height!==HH)tela.height=HH;disegna(tela.getContext('2d'),D,I,HH);$('so-testo').value=testoPost(D)}
@@ -2418,6 +2460,8 @@ $('so-formato').addEventListener('change',()=>{ricorda('formato',$('so-formato')
 $('so-stile').addEventListener('change',()=>{ricorda('stile',$('so-stile').value);if(AUTO)mostra()});
 $('so-corsa').addEventListener('change',()=>{ricorda('corsa',$('so-corsa').value);aggiorna()});
 $('so-ed-tipo').addEventListener('change',()=>{const c=$('so-ed-cond');if(!c.dataset.v||c.value===c.dataset.v){c.value=descrMeteo(+$('so-ed-tipo').value)}c.dataset.v=descrMeteo(+$('so-ed-tipo').value)});
+// cambiando un colore si aggiorna anche il testo dell'allerta, se non è stato scritto a mano
+TIPI_AL.forEach((_,i)=>$('so-ed-a'+i).addEventListener('input',()=>{const x=$('so-ed-allt'),t=testoAl(TIPI_AL.map((_,j)=>+$('so-ed-a'+j).value));if(x.value===x.dataset.v)x.value=t;x.dataset.v=t;simboliEditor()}));
 ED.forEach(k=>$('so-ed-'+k).addEventListener('input',()=>{if(!AUTO)return;const M=leggiModifiche();if(Object.keys(M).length)ricorda(chiaveMod(AUTO),M);else{try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}}mostra()}));
 $('so-ed-reset').addEventListener('click',()=>{if(!AUTO)return;try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}riempiModifiche(AUTO,null);mostra()});
 let PRONTO=null;
