@@ -582,6 +582,7 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
     <label>Testo del post
       <textarea id="so-testo" spellcheck="false"></textarea>
     </label>
+    <button type="button" class="pieno" id="so-copia2">Copia il testo negli appunti</button>
   </div>
   </div>
 </section>
@@ -2005,10 +2006,10 @@ const PUNTI8=['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-
 const RISCHI=[['Per rischio idrogeologico','idrogeologico'],['Per rischio temporali','temporali'],['Per rischio idraulico','idraulico']];
 const LIV=['Nessuna','Gialla','Arancione','Rossa'],LIV_COL=['#3fbf6a','#ffd400','#ff8c1a','#e53935'],LIV_EMO=['🟢','🟡','🟠','🔴'];
 // i cinque tipi di allerta della grafica: i primi tre dal bollettino, vento e neve partono verdi e si cambiano a mano. Livello -1: non colorata
-const TIPI_AL=[['idro','rischio idrogeologico'],['temp','temporali'],['idra','rischio idraulico'],['vento','vento'],['neve','neve']];
-const elenco=L=>L.join(', ').replace(/, ([^,]*)$/,' e $1');
-// una frase per ogni livello in vigore, dal più alto; la parola "rischio" si dice una volta sola
-const frasiAl=L=>[3,2,1].map(l=>[l,[0,2,1,3,4].filter(i=>L[i]===l).map(i=>i===2&&L[0]===l?'idraulico':TIPI_AL[i][1])]).filter(x=>x[1].length).map(([l,T])=>[l,`${LIV[l]} per ${elenco(T)}`]);
+const TIPI_AL=[['idro','idrogeologica'],['temp','temporali'],['idra','idraulica'],['vento','vento'],['neve','neve']];
+const elenco=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L.at(-1);
+// una frase per ogni livello in vigore, dal più alto: "Arancione per vento", "Gialla idrogeologica e per temporali"
+const frasiAl=L=>[3,2,1].map(l=>{const n=I=>I.filter(i=>L[i]===l).map(i=>TIPI_AL[i][1]),per=n([1,3,4]);return[l,[...n([0,2]),...(per.length?['per '+elenco(per)]:[])]]}).filter(x=>x[1].length).map(([l,T])=>[l,`${LIV[l]} ${elenco(T)}`]);
 const testoAl=L=>{if(!L.some(l=>l>=0))return'Bollettino non ancora uscito';const F=frasiAl(L);return F.length?F.map((x,i)=>i?x[1].toLowerCase():x[1]).join(', '):'Nessuna'};
 const daLivelli=(L,testo)=>L.some(l=>l>=0)?{liv:L,max:Math.max(...L),testo:testo??testoAl(L)}:testo!=null&&testo!==testoAl(L)?{liv:L,max:-1,testo}:null;
 function simboloAllerta(c,k,l,cx,cy,R){
@@ -2451,7 +2452,11 @@ async function aggiorna(){
 const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}${$('so-formato').value==='storia'?' storia':''}.png`:'meteo.png';
 const png=()=>new Promise(r=>$('so-tela').toBlob(r,'image/png'));
 $('so-scarica').onclick=async()=>{const b=await png(),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=nomeFile();l.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-$('so-copia').onclick=async()=>{try{await navigator.clipboard.writeText($('so-testo').value);$('so-stato').textContent='Testo copiato.'}catch(e){$('so-testo').select()}};
+// copia il testo così com'è nel riquadro, comprese le correzioni scritte a mano
+async function copiaTesto(e){const b=e.currentTarget,t=$('so-testo'),et=b.dataset.et||(b.dataset.et=b.textContent);let ok=true;
+  try{await navigator.clipboard.writeText(t.value)}catch(x){t.focus();t.select();try{ok=document.execCommand('copy')}catch(y){ok=false}}
+  b.textContent=ok?'Copiato ✓':'Testo selezionato: copialo a mano';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=et,2200)}
+$('so-copia').onclick=$('so-copia2').onclick=copiaTesto;
 $('so-condividi').onclick=async()=>{const f=new File([await png()],nomeFile(),{type:'image/png'});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:$('so-testo').value})}catch(e){}}else $('so-scarica').click()};
 document.querySelectorAll('#v-social .so-giorni button').forEach(b=>b.onclick=()=>{G=+b.dataset.g;document.querySelectorAll('#v-social .so-giorni button').forEach(x=>x.setAttribute('aria-pressed',x===b));aggiorna()});
