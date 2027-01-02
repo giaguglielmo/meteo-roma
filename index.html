@@ -1286,8 +1286,10 @@ async function avvisiLazio(){
 }
 // livello più alto del tipo k nelle zone date: 0-3, null non ancora emesso, 'verifica' se non è certo. Mai un verde per mancanza di dati
 function livReg(X,zone,g,k){
-  if(!X||X.vecchio)return'verifica';
+  if(!X)return'verifica';
   const V=zone.map(z=>{const G=X.zone[z];return!G?'verifica':G[g]?G[g][k]===undefined?'verifica':G[g][k]:null});
+  // lettura vecchia: un'allerta già emessa resta valida, un verde invece non si può più garantire
+  if(X.vecchio)return V.some(v=>v>0)?Math.max(...V.filter(v=>v>0)):'verifica';
   return V.includes('verifica')?'verifica':V.some(v=>v>0)?Math.max(...V.map(v=>v||0)):V.includes(null)?null:0;
 }
 const oraReg=t=>{const d=new Date(t);return(iso(d)===iso(giorno(0))?'':`del ${d.getDate()}/${d.getMonth()+1} `)+`alle ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})}`};
@@ -1357,12 +1359,12 @@ function caricaAllerte(forza=false){
 }
 const chipLiv=(tit,l,ico,extra='')=>`<span class="al-chip al-${l==null?'x':l}"><span>${ico?icoAl(ico):''}${esc(tit)}</span><b>${l==null?'n.d.':NOMI_LIV[l]}</b>${extra}</span>`;
 const zoneRoma=A=>{const Z=[0,1,2].flatMap(r=>(A.giorni[r]||[]).filter(z=>z.roma).map(z=>z.zona));return Z.length?[...new Set(Z)]:['Bacini di Roma']};
-const vnRoma=(A,r)=>REG&&!REG.vecchio?TIPI_REG.map(([k])=>livReg(REG,zoneRoma(A),iso(giorno(r)),k)):[null,null];
+const vnRoma=(A,r)=>REG?TIPI_REG.map(([k])=>livReg(REG,zoneRoma(A),iso(giorno(r)),k)):[null,null];
 function caricaRegione(A){return avvisiLazio().catch(()=>null).then(X=>{renderRegione(A,X);bannerAllerte(A);pallinoAllerte(A)}).catch(e=>console.error(e))}
 function renderRegione(A,X){
   const et=l=>l==='verifica'?'Da verificare':l==null?'Nessun avviso finora':NOMI_LIV[l],cl=l=>l==='verifica'||l==null?'x':l;
   const lv=(Z,r,k)=>livReg(X,Z,iso(giorno(r)),k),dubbi=[0,1].some(r=>TIPI_REG.some(([k])=>lv(zoneRoma(A),r,k)==='verifica'));
-  $('al-reg-info').innerHTML=(!X?'Non riesco a leggere gli avvisi adesso: controlla gli ':X.vecchio?`Ultima lettura riuscita ${oraReg(X.letto)}, troppo vecchia per fidarsi: controlla l'`:`Letti ${oraReg(X.letto)}${dubbi?'. Una parte non si legge con certezza: controlla l\'':': '}`)+linkReg(X)+(X?.emesso?` (${new Date(X.emesso).toLocaleDateString('it-IT',{day:'numeric',month:'long'})})`:'')+'.';
+  $('al-reg-info').innerHTML=(!X?'Non riesco a leggere gli avvisi adesso: controlla gli ':X.vecchio?`Ultima lettura riuscita ${oraReg(X.letto)}, potrebbero esserci avvisi più recenti: controlla l'`:`Letti ${oraReg(X.letto)}${dubbi?'. Una parte non si legge con certezza: controlla l\'':': '}`)+linkReg(X)+(X?.emesso?` (${new Date(X.emesso).toLocaleDateString('it-IT',{day:'numeric',month:'long'})})`:'')+'.';
   $('al-reg').innerHTML=[0,1].map(r=>`<div class="al-card"><h3>Roma Capitale, ${NOME_REL(r).toLowerCase()}</h3><div class="al-chips">${TIPI_REG.map(([k,n])=>{const l=lv(zoneRoma(A),r,k);return`<span class="al-chip al-${cl(l)}"><span>${icoAl(k)}${n}</span><b>${et(l)}</b></span>`}).join('')}</div></div>`).join('');
   $('al-reg-tab').innerHTML=!X||X.vecchio?'':`<table class="al pre"><caption>Vento e neve, zone di allerta del Lazio</caption><colgroup><col class="z"><col><col><col><col></colgroup><tr><th>Zona</th>${[0,1].map(r=>TIPI_REG.map(([k,n])=>`<th>${icoAl(k)}<br>${n}<br><small>${NOME_REL(r).toLowerCase()}</small></th>`).join('')).join('')}</tr>`+
     Object.keys(X.zone).map(z=>`<tr><td>${esc(z)}</td>${[0,1].map(r=>TIPI_REG.map(([k])=>{const l=lv([z],r,k);return`<td class="al-${cl(l)}" style="font-size:12px;padding:6px 1px" title="${et(l)}">${l==='verifica'?'<b>?</b>':l==null?'–':['verde','gialla','arancione','rossa'][l]}</td>`}).join('')).join('')}</tr>`).join('')+'</table>';
