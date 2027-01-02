@@ -635,7 +635,7 @@ const med=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);const n=a.length;retu
 const perc=(a,q)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const i=(a.length-1)*q,l=Math.floor(i);return a[l]+(a[Math.ceil(i)]-a[l])*(i-l)};
 const giorno=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d).replace('.',','):'–';
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d).replace(/^-(?=[0.]+$)/,'').replace('.',','):'–';   // mai "-0"
 const classe=(L,v)=>L.find(c=>v<c[0])||L.at(-1);
 const addH=(d,o)=>new Date(d.getTime()+o*3600000);
 const hh=d=>String(d.getHours()).padStart(2,'0');
