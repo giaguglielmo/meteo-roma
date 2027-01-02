@@ -521,11 +521,12 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
   <div class="so-griglia">
     <div class="so-ant"><canvas id="so-tela" width="1080" height="1350" role="img" aria-label="Grafica della previsione"></canvas></div>
     <div class="so-pan">
+    <label>Contenuto<select id="so-tipo"><option value="giorno">Previsione del giorno</option><option value="allerta">Allerta meteo</option><option value="tre">Prossimi 3 giorni</option><option value="weekend">Weekend</option><option value="evento">Speciale evento</option></select></label>
     <label>Zona
       <input id="so-zona" list="so-zone" autocomplete="off" placeholder="Quartiere, municipio o Roma">
       <datalist id="so-zone"></datalist>
     </label>
-    <div>
+    <div id="so-giorni-box">
       <div style="font-size:14px;font-weight:600;margin-bottom:4px">Giorno</div>
       <div class="so-giorni" role="group" aria-label="Giorno">
         <button type="button" data-g="0" aria-pressed="true">Oggi</button>
@@ -578,6 +579,12 @@ dialog.dlg-app::backdrop{background:#0b1a3360}
         <label class="largo">Testo dell'allerta<input id="so-ed-allt" placeholder="es. Gialla per vento"></label>
       </div>
       <button type="button" id="so-ed-reset">Torna ai valori automatici</button>
+    </details>
+    <details class="ed" id="so-edx-box" hidden>
+      <summary>Modifica a mano</summary>
+      <p class="so-stato">Le modifiche restano salvate per questa zona, questo giorno e questo contenuto.</p>
+      <div class="ed-griglia" id="so-x-campi"></div>
+      <button type="button" id="so-x-reset">Torna ai valori automatici</button>
     </details>
     <label>Testo del post
       <textarea id="so-testo" spellcheck="false"></textarea>
@@ -2518,7 +2525,7 @@ function memorizza(a,h){const M=leggi('tmax:'+a.id)||{};for(let d=-1;d<=2;d++){c
   Object.keys(M).filter(k=>k<iso(giorno(-5))).forEach(k=>delete M[k]);ricorda('tmax:'+a.id,M);return M}
 async function aggiorna(){
   const a=trovaArea($('so-zona').value);if(!a){$('so-stato').textContent='Scegli una zona dall\'elenco.';return}
-  const gen=++GEN;ricorda('zona',a.etichetta);$('so-stato').textContent='Carico i dati…';
+  const gen=++GEN;ricorda('zona',a.etichetta);$('so-stato').textContent='Carico i dati…';if(TIPO()!=='giorno')return aggiornaX(a,gen);
   try{
     const P=await previsione(a,$('so-corsa').value);if(gen!==GEN)return;
     const r=riassunto(P.h,G);if(!r)throw new Error('questo giorno non è ancora coperto dalla previsione');
@@ -2537,7 +2544,7 @@ async function aggiorna(){
     $('so-vn').innerHTML='Le prime tre arrivano dal bollettino nazionale, vento e neve dalla Regione Lazio ('+window.linkReg(X)+(X?`, lettura ${window.oraReg(X.letto)}`:'')+').'+(V.includes('verifica')?' <b>Da verificare:</b> apri l\'avviso e scegli il colore.':uscito&&V.includes(null)?' Per questo giorno non c\'è ancora un avviso: restano verdi.':'')+' Puoi cambiarle a mano.';
   }catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}
 }
-const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}${$('so-formato').value==='storia'?' storia':''}.png`:'meteo.png';
+const nomeFile=()=>ULT?`meteo ${iso(giorno(ULT.g))} ${slugId(ULT.area.nome)}${ULT.x?' '+ULT.x:''}${$('so-formato').value==='storia'?' storia':''}.png`:'meteo.png';
 const png=()=>new Promise(r=>$('so-tela').toBlob(r,'image/png'));
 $('so-scarica').onclick=async()=>{const b=await png(),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=nomeFile();l.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 // copia il testo così com'è nel riquadro, comprese le correzioni scritte a mano
@@ -2549,7 +2556,7 @@ $('so-condividi').onclick=async()=>{const f=new File([await png()],nomeFile(),{t
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:$('so-testo').value})}catch(e){}}else $('so-scarica').click()};
 document.querySelectorAll('#v-social .so-giorni button').forEach(b=>b.onclick=()=>{G=+b.dataset.g;document.querySelectorAll('#v-social .so-giorni button').forEach(x=>x.setAttribute('aria-pressed',x===b));aggiorna()});
 $('so-zona').addEventListener('change',aggiorna);
-$('so-formato').addEventListener('change',()=>{ricorda('formato',$('so-formato').value);if(AUTO)mostra()});
+$('so-formato').addEventListener('change',()=>{ricorda('formato',$('so-formato').value);if(TIPO()!=='giorno'){if(XT)mostraX()}else if(AUTO)mostra()});
 $('so-stile').addEventListener('change',()=>{ricorda('stile',$('so-stile').value);if(AUTO)mostra()});
 $('so-corsa').addEventListener('change',()=>{ricorda('corsa',$('so-corsa').value);aggiorna()});
 $('so-ed-tipo').addEventListener('change',()=>{const c=$('so-ed-cond');if(!c.dataset.v||c.value===c.dataset.v){c.value=descrMeteo(+$('so-ed-tipo').value)}c.dataset.v=descrMeteo(+$('so-ed-tipo').value)});
@@ -2557,12 +2564,183 @@ $('so-ed-tipo').addEventListener('change',()=>{const c=$('so-ed-cond');if(!c.dat
 TIPI_AL.forEach((_,i)=>$('so-ed-a'+i).addEventListener('input',()=>{const x=$('so-ed-allt'),t=testoAl(TIPI_AL.map((_,j)=>+$('so-ed-a'+j).value));if(x.value===x.dataset.v)x.value=t;x.dataset.v=t;simboliEditor()}));
 ED.forEach(k=>$('so-ed-'+k).addEventListener('input',()=>{if(!AUTO)return;const M=leggiModifiche();if(Object.keys(M).length)ricorda(chiaveMod(AUTO),M);else{try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}}mostra()}));
 $('so-ed-reset').addEventListener('click',()=>{if(!AUTO)return;try{localStorage.removeItem('mr-social:'+chiaveMod(AUTO))}catch(e){}riempiModifiche(AUTO,null);mostra()});
+// ================================================================ altri contenuti: allerta, 3 giorni, weekend, speciale evento
+// Ogni contenuto prepara un elenco di campi modificabili (k, etichetta, tipo, valore automatico) e ha un disegno e un testo.
+// Il valore automatico può dipendere dagli altri campi: cambiando il colore di un'allerta cambiano titolo, rischi e consigli.
+const LIV_SF={'-1':['#1f3148','#56677d'],0:['#14532d','#2e9d5b'],1:['#f2b400','#ffe066'],2:['#c2410c','#f59331'],3:['#7f1010','#e0312b']};
+const OPZ_LIV=[[-1,'Non colorata'],[0,'Verde · nessuna'],[1,'Gialla'],[2,'Arancione'],[3,'Rossa']],OPZ_SIM=[0,1,2,6,3,4,5,45,51,61,63,80,65,95,96,68,71,73,75].map(c=>[c,descrMeteo(c)]);
+const nomeG=d=>{const g=giorno(d);return`${GG[g.getDay()]} ${g.getDate()} ${MESI[g.getMonth()]}`};
+const tondo5=v=>Math.round(v/5)*5;
+const CONSIGLI={vento:['Togli vasi e oggetti da balconi e davanzali','Stai lontano da alberi, impalcature e cartelloni','Prudenza alla guida, soprattutto in moto e scooter'],
+  idro:['Evita sottopassi, cantine e seminterrati','Non attraversare strade allagate, a piedi o in auto','Parcheggia lontano da zone che si allagano'],
+  temp:['Durante i temporali resta al chiuso','Non ripararti sotto gli alberi','Rimanda gli spostamenti non necessari'],
+  idra:['Stai lontano da argini, ponti e fossi','Non sostare vicino ai corsi d\'acqua','Segui le indicazioni della Protezione Civile'],
+  neve:['Usa l\'auto solo se serve, con gomme invernali o catene','Cammina con attenzione: strade e marciapiedi scivolosi','Proteggi contatori e tubature dal gelo'],
+  caldo:['Bevi spesso, anche senza sete','Evita il sole tra le 12 e le 18','Controlla anziani, bambini e animali'],
+  gelo:['Attenzione al ghiaccio su strade e marciapiedi','Proteggi piante e contatori dal gelo','Parti prima: serve tempo per i vetri ghiacciati'],nulla:['Nessun avviso particolare']};
+// previsione di un giorno qualsiasi: ICON-2I e, dove non arriva, ECMWF
+async function giorniLunghi(a,L){
+  const P=await previsione(a,$('so-corsa').value),R=L.map(d=>riassunto(P.h,d));let E=null;
+  if(R.some(r=>!r))E=await json(`${BASE}dati/ecmwf/a/${a.id}.json`).then(x=>Date.now()-Date.parse(x.run.replace('Z',':00Z'))<36*36e5?x.hourly:null).catch(()=>null);
+  const H=L.map((d,i)=>R[i]?P.h:E);return{P,H,R:L.map((d,i)=>R[i]||(E&&riassunto(E,d))),lungo:L.filter((d,i)=>!R[i])}}
+const corto=r=>({pio:r.pioggia.testo==='Assente'?'Senza pioggia':r.pioggia.testo+(r.pioggia.sotto?', '+r.pioggia.sotto:''),ven:r.vento+(r.raff?', '+r.raff:'')});
+
+// livello più alto; se non c'è nulla di colorato ma un tipo è da verificare, tutto resta «da verificare»
+const livMax=v=>{const l=TIPI_AL.map((_,i)=>+v['l'+i]),m=Math.max(...l);return m>0?m:l.some(x=>x<0)?-1:0};
+const ALTRI={
+  allerta:{nome:'Allerta meteo',async prepara(a){
+    const g=G>1?1:G,{al,letto,V,X}=await allerte(a,g),L=al?al.liv:[-1,-1,-1,-1,-1],li=v=>TIPI_AL.map((_,i)=>+v['l'+i]),mx=livMax;
+    const campi=[...TIPI_AL.map(([,n],i)=>({k:'l'+i,et:cap(n),t:'scelta',opz:OPZ_LIV,v:String(L[i])})),
+      {k:'tit',et:'Titolo',v:v=>mx(v)>0?'Allerta '+LIV[mx(v)].toLowerCase():mx(v)===0?'Nessuna allerta':'Allerte da verificare',largo:1},
+      {k:'quando',et:'Quando',v:`Per la giornata di ${nomeG(g)}`,largo:1},
+      ...[0,1,2].map(j=>({k:'c'+j,et:'Consiglio '+(j+1),largo:1,v:v=>{const l=li(v),T=TIPI_AL.map(([k],i)=>[k,l[i]]).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]).map(x=>x[0]);if(!T.length)return'';
+        const C=[];for(let r=0;r<3;r++)for(const k of T)C.push(CONSIGLI[k][r]);return C[j]||''}})),
+      {k:'fonte',et:'Fonte',largo:1,v:'Fonte: Protezione Civile e Regione Lazio'}];
+    return{g,campi,info:{},stato:(G>1?'Le allerte arrivano al massimo fino a domani. ':'')+(V.includes('verifica')?'Vento e neve: non leggo con certezza gli avvisi della Regione Lazio, controllali prima di pubblicare. ':'')
+      +(!letto?'Non riesco a leggere il bollettino nazionale adesso: controlla la scheda Allerte.':!al?'Bollettino per questo giorno non ancora uscito: di solito esce entro le 16.':al.max>0?'Controlla orari e colori sull\'avviso ufficiale, nella scheda Allerte: il bollettino vale per l\'intera giornata.':'Nessuna allerta in vigore per questa zona e questo giorno.')}},
+    simboli:()=>[],
+    disegna(c,D,v){const L=TIPI_AL.map((_,i)=>+v['l'+i]),m=livMax(v),scuro=m===1,ink=scuro?'#1d2733':'#fff';
+      D.ink=ink;testata(c,D,ink);
+      // triangolo di pericolo
+      c.save();c.translate(W/2,430);c.lineJoin='round';c.lineWidth=26;c.strokeStyle=ink;c.beginPath();
+      if(m>0){c.moveTo(0,-112);c.lineTo(132,112);c.lineTo(-132,112);c.closePath();c.stroke();c.fillStyle=ink;tondo(c,-12,-40,24,84,12);c.fill();c.beginPath();c.arc(0,74,15,0,7);c.fill()}
+      else{c.arc(0,0,118,0,7);c.stroke();c.lineCap='round';c.beginPath();if(m===0){c.moveTo(-52,4);c.lineTo(-14,44);c.lineTo(56,-38)}else{c.moveTo(0,-52);c.lineTo(0,14);c.moveTo(0,54);c.lineTo(0,55)}c.stroke()}c.restore();
+      const t=v.tit.toUpperCase();testo(c,t,W/2,676,adatta(c,t,W-120,104,700),700,ink,'center');testo(c,v.quando,W/2,736,adatta(c,v.quando,W-140,40,600),600,ink,'center');
+      // rischi in vigore, dal più alto; senza allerte, i cinque tipi
+      const A=L.map((l,i)=>[i,l]).filter(x=>m>0?x[1]>0:true).sort((p,q)=>q[1]-p[1]),n=A.length,lar=Math.min(300,(W-96-(n-1)*16)/n),x0=(W-(n*lar+(n-1)*16))/2;
+      A.forEach(([i,l],j)=>{const x=x0+j*(lar+16);c.fillStyle='rgba(16,35,63,.88)';tondo(c,x,780,lar,196,24);c.fill();simboloAllerta(c,TIPI_AL[i][0],l,x+lar/2,846,44);
+        const nm=cap(TIPI_AL[i][1]);testo(c,nm,x+lar/2,926,adatta(c,nm,lar-20,30,700),700,'#fff','center');testo(c,l<0?'Da verificare':LIV[l],x+lar/2,958,adatta(c,'Da verificare',lar-20,26,400),400,l===3?'#ff8a80':l>0?LIV_COL[l]:'#dfe8f2','center')});
+      const C=[v.c0,v.c1,v.c2].filter(Boolean);if(C.length){c.fillStyle='rgba(255,255,255,.94)';tondo(c,48,1004,W-96,70+C.length*58,26);c.fill();testo(c,'Cosa fare',84,1052,32,700,'#1f3f78');
+        C.forEach((s,i)=>{const y=1104+i*56;c.fillStyle=m>0?LIV_COL[m]:'#2e9d5b';c.beginPath();c.arc(96,y-11,9,0,7);c.fill();testo(c,s,122,y,adatta(c,s,W-122-80,34,600),600,'#1d2733')})}
+      piede(c,ink,v.fonte+' · Fa fede il bollettino ufficiale')},
+    sfondo:v=>LIV_SF[livMax(v)],
+    testo(D,v){const L=TIPI_AL.map((_,i)=>+v['l'+i]),m=livMax(v),C=[v.c0,v.c1,v.c2].filter(Boolean);
+      return[`${m>0?'⚠️':m===0?'✅':'⚪'} ${v.tit} · ${D.area.etichetta}`,`🗓 ${v.quando}`,m>0?'\n'+frasiAl(L).map(([l,t])=>`${LIV_EMO[l]} ${t}`).join('\n'):null,daVerificare(L)?'⚪ '+daVerificare(L):null,C.length?'\nCosa fare:\n'+C.map(x=>'• '+x).join('\n'):null,'\n'+v.fonte+'. Fa fede il bollettino ufficiale.'].filter(x=>x!=null).join('\n')}},
+
+  tre:{nome:'Prossimi 3 giorni',async prepara(a){
+    const L=[G,G+1,G+2],{R,lungo}=await giorniLunghi(a,L);if(R.some(r=>!r))throw new Error('uno dei tre giorni non è ancora coperto dalla previsione');
+    const al=await Promise.all(L.map(d=>d<2?allerte(a,d).then(x=>x.al).catch(()=>null):null));
+    return{g:G,info:{L,al},campi:[{k:'tit',et:'Titolo',v:'Prossimi 3 giorni',largo:1},...R.flatMap((r,i)=>{const s=corto(r),n=cap(GG[giorno(L[i]).getDay()]);return[
+      {k:'s'+i,et:n+': simbolo',t:'scelta',opz:OPZ_SIM,v:String(r.code),largo:1},{k:'n'+i,et:n+': minima',t:'num',v:r.tmin},{k:'x'+i,et:n+': massima',t:'num',v:r.tmax},
+      {k:'p'+i,et:n+': pioggia',v:s.pio,largo:1},{k:'v'+i,et:n+': vento',v:s.ven,largo:1}]})],
+      stato:lungo.length?`${cap(elenco(lungo.map(d=>GG[giorno(d).getDay()])))}: ICON-2I non arriva fin lì, uso ECMWF. È una tendenza.`:''}},
+    simboli:v=>[0,1,2].map(i=>[+v['s'+i],230]),
+    sfondo:v=>SFONDI[sfondoDi(+v.s0)],
+    disegna(c,D,v,I){testata(c,D,'#fff',v.tit);
+      D.info.L.forEach((d,i)=>{const y=312+i*314,g=giorno(d),al=D.info.al[i];c.fillStyle='rgba(255,255,255,.12)';tondo(c,48,y,W-96,296,30);c.fill();
+        const im=I[i];if(im)c.drawImage(im,66,y+44,210,210);
+        const n=d===0?'Oggi':d===1?'Domani':cap(GG[g.getDay()]);testo(c,n,300,y+66,50,700);c.font="700 50px 'Titillium Web'";testo(c,`${d<2?GG[g.getDay()]+' ':''}${g.getDate()} ${MESI[g.getMonth()]}`,316+c.measureText(n).width,y+66,32,400,'rgba(255,255,255,.8)');
+        const ds=descrMeteo(+v['s'+i]);testo(c,ds,300,y+118,adatta(c,ds,430,40,600),600,'#ffe2a3');
+        const tx=testo(c,`${v['x'+i]}°`,W-84,y+148,104,700,'#ffd27a','right');testo(c,`${v['n'+i]}°`,W-84,y+214,58,700,'#a9d8ff','right');
+        testo(c,v['p'+i],300,y+176,adatta(c,v['p'+i],W-84-tx-30-300,34,600),600,'#fff');testo(c,v['v'+i],300,y+222,adatta(c,v['v'+i],W-84-120-300,32,400),400,'rgba(255,255,255,.88)');
+        if(al&&al.max>0){const t='Allerta '+al.testo.toLowerCase(),s=adatta(c,t,W-84-160-300,28,700),w=c.measureText(t).width;c.fillStyle=LIV_COL[al.max];tondo(c,300,y+240,w+32,40,20);c.fill();testo(c,t,316,y+269,s,700,al.max===3?'#fff':'#1d2733')}});
+      piede(c,'#fff')},
+    testo(D,v){return[`${v.tit} · ${D.area.etichetta}`,...D.info.L.map((d,i)=>{const al=D.info.al[i];return`\n${EMO(+v['s'+i])} ${d===0?'Oggi, ':d===1?'Domani, ':''}${d<2?nomeG(d):cap(nomeG(d))}\n${descrMeteo(+v['s'+i])} · 🌡 ${v['n'+i]}°/${v['x'+i]}°\n💧 ${v['p'+i]}\n🚩 ${v['v'+i]}${al&&al.max>0?'\n'+frasiAl(al.liv).map(([l,t])=>`${LIV_EMO[l]} Allerta ${t.toLowerCase()}`).join('\n'):''}`})].join('\n')}},
+
+  weekend:{nome:'Weekend a Roma',async prepara(a){
+    // di domenica si guarda già al weekend dopo
+    const o=giorno(0).getDay(),s=o===0?6:6-o,L=[s,s+1],{R,H,lungo}=await giorniLunghi(a,L);if(R.some(r=>!r))throw new Error(o===0?'il prossimo weekend sarà coperto dalla previsione da domani':'il weekend non è ancora coperto dalla previsione: riprova tra un giorno o due');
+    // momento migliore: la fascia del giorno con meno pioggia, poco vento, sole e temperatura gradevole
+    const F=[];L.forEach((d,i)=>{const O=oreDelGiorno(H[i],d);for(const[n,x,y]of[['mattina',9,13],['pomeriggio',14,18],['sera',19,23]]){const B=O.filter(k=>k.ora>=x&&k.ora<y&&(d>0||k.ora>=new Date().getHours()));if(B.length<3)continue;const m=(k,z)=>B.reduce((q,b)=>q+(val(H[i],k,b.i)??z),0)/B.length,p=m('precipitation',0)*B.length,t=m('temperature_2m',15);
+      F.push({n:`${GG[giorno(d).getDay()]} ${n}`,p,v:-p*12-Math.max(0,m('wind_gusts_10m',10)-30)*.5-m('cloud_cover',50)*.12-Math.abs(t-21)*.8-(n==='sera'?6:0)-(R[i].pioggia.sotto?.includes({mattina:'mattin',pomeriggio:'pomerig',sera:'sera'}[n])?30:0)})}});
+    F.sort((p,q)=>q.v-p.v);const best=F[0];
+    return{g:s,info:{L},campi:[{k:'tit',et:'Titolo',v:'Che weekend sarà',largo:1},...R.flatMap((r,i)=>{const q=corto(r),n=cap(GG[giorno(L[i]).getDay()]);return[{k:'s'+i,et:n+': simbolo',t:'scelta',opz:OPZ_SIM,v:String(r.code),largo:1},{k:'n'+i,et:n+': minima',t:'num',v:r.tmin},{k:'x'+i,et:n+': massima',t:'num',v:r.tmax},
+      ...r.parti.map((z,j)=>({k:`f${i}${j}`,et:`${n}: ${z.nome.toLowerCase()}`,t:'scelta',opz:OPZ_SIM,v:String(z.code)})),{k:'p'+i,et:n+': pioggia',v:q.pio,largo:1},{k:'v'+i,et:n+': vento',v:q.ven,largo:1}]}),
+      {k:'best',et:'Momento migliore per uscire',largo:1,v:!best?'':best.p>=2?'Ombrello sempre a portata di mano':cap(best.n)}],
+      stato:lungo.length?`${cap(elenco(lungo.map(d=>GG[giorno(d).getDay()])))}: oltre le 72 ore di ICON-2I uso ECMWF. È una tendenza: ricontrolla più vicino al weekend.`:''}},
+    simboli:v=>[0,1].flatMap(i=>[[+v['s'+i],250],...[0,1,2].map(j=>[+v[`f${i}${j}`],84,j===2])]),
+    sfondo:v=>SFONDI[sfondoDi(+v.s0)],
+    disegna(c,D,v,I){testata(c,D,'#fff',v.tit);const lw=(W-96-20)/2;
+      D.info.L.forEach((d,i)=>{const x=48+i*(lw+20),y=312,m=x+lw/2,g=giorno(d);c.fillStyle='rgba(255,255,255,.12)';tondo(c,x,y,lw,790,30);c.fill();
+        testo(c,cap(GG[g.getDay()]),m,y+70,58,700,'#fff','center');testo(c,`${g.getDate()} ${MESI[g.getMonth()]}`,m,y+112,32,400,'rgba(255,255,255,.8)','center');
+        const im=I[i*4];if(im)c.drawImage(im,m-115,y+118,230,230);const ds=descrMeteo(+v['s'+i]);testo(c,ds,m,y+384,adatta(c,ds,lw-40,42,700),700,'#ffe2a3','center');
+        c.font="700 88px 'Titillium Web'";const a1=`${v['n'+i]}°`,b1=`${v['x'+i]}°`,w1=c.measureText(a1).width,w2=c.measureText(b1).width,x1=m-(w1+w2+30)/2;testo(c,a1,x1,y+480,88,700,'#a9d8ff');testo(c,b1,x1+w1+30,y+480,88,700,'#ffd27a');
+        ['Mattina','Pomer.','Sera'].forEach((n,j)=>{const fx=x+lw*(j*2+1)/6;testo(c,n,fx,y+536,26,400,'rgba(255,255,255,.8)','center');const q=I[i*4+1+j];if(q)c.drawImage(q,fx-42,y+546,84,84)});
+        c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x+30,y+646,lw-60,2);
+        const n1=aCentro(c,v['p'+i],m,y+690,lw-40,30,600,'#fff',36,1);aCentro(c,v['v'+i],m,y+690+n1*36+8,lw-40,28,400,'rgba(255,255,255,.88)',34,2)});
+      if(v.best){c.fillStyle='#f2b400';tondo(c,48,1122,W-96,132,30);c.fill();testo(c,/^ombrello/i.test(v.best)?'Il consiglio':'Momento migliore per uscire',W/2,1168,32,600,'#3d3310','center');testo(c,v.best,W/2,1230,adatta(c,v.best,W-160,58,700),700,'#14264a','center')}
+      piede(c,'#fff')},
+    testo(D,v){return[`${v.tit} · ${D.area.etichetta}`,...D.info.L.map((d,i)=>`\n${EMO(+v['s'+i])} ${cap(nomeG(d))}\n${descrMeteo(+v['s'+i])} · 🌡 ${v['n'+i]}°/${v['x'+i]}°\n💧 ${v['p'+i]}\n🚩 ${v['v'+i]}`),v.best?(/^ombrello/i.test(v.best)?'\n☂️ '+v.best:'\n⭐ Momento migliore per uscire: '+v.best.toLowerCase()):null].filter(x=>x!=null).join('\n')}},
+
+  evento:{nome:'Speciale evento',async prepara(a){
+    const P=await previsione(a,$('so-corsa').value),O=oreDelGiorno(P.h,G);if(O.length<18)throw new Error('questo giorno non è ancora coperto dalla previsione');
+    const S0=k=>O.map(o=>[o.ora,val(P.h,k,o.i)]),mx=k=>Math.max(0,...S0(k).map(x=>x[1]||0)),som=k=>S0(k).reduce((s,x)=>s+(x[1]||0),0),T=S0('temperature_2m').map(x=>x[1]).filter(Number.isFinite),
+      altri=await altriModelli(a,$('so-corsa').value,G,P.modello);
+    const E={vento:{n:'Vento',k:'wind_gusts_10m',num:`${tondo5(mx('wind_gusts_10m'))} km/h`,et:'raffiche massime previste',tit:mx('wind_gusts_10m')>=75?'Vento molto forte':mx('wind_gusts_10m')>=50?'Vento forte':'Vento',p:mx('wind_gusts_10m')/55,cod:null,sog:.75,col:'#7fd0ff',con:'vento',em:'💨'},
+      pioggia:{n:'Pioggia',k:'precipitation',num:dicoMm(som('precipitation'),altri.map(x=>x.mm)),et:'pioggia prevista nella giornata',tit:som('precipitation')>=20||mx('precipitation')>=8?'Pioggia intensa':'Giornata di pioggia',p:Math.max(som('precipitation')/18,mx('precipitation')/8),cod:65,sog:.35,col:'#4aa8ff',con:'idro',em:'🌧️'},
+      temporali:{n:'Temporali',k:'thunderstorm_probability',num:`${Math.round(mx('thunderstorm_probability')/10)*10}%`,et:'probabilità di temporali',tit:'Rischio temporali',p:mx('thunderstorm_probability')/45,cod:96,sog:.6,col:'#ffd400',con:'temp',em:'⛈️'},
+      caldo:{n:'Caldo',k:'temperature_2m',num:`${Math.round(Math.max(...T))}°`,et:'massima prevista',tit:Math.max(...T)>=36?'Caldo intenso':'Caldo',p:Math.max(...T)/34*(Math.max(...T)>=30?1:.3),cod:0,sog:.9,col:'#ff9f3a',con:'caldo',em:'🥵'},
+      gelo:{n:'Gelo',k:'temperature_2m',num:`${Math.round(Math.min(...T))}°`.replace('-0°','0°'),et:'minima prevista',tit:Math.min(...T)<=0?'Gelate':'Freddo',p:Math.min(...T)<=2?1+(2-Math.min(...T))/4:.1,cod:0,notte:true,sog:null,col:'#a9d8ff',con:'gelo',em:'🥶'},
+      neve:{n:'Neve',k:'snowfall',num:som('snowfall')<1?'meno di 1 cm':`${Math.round(som('snowfall'))} cm`,et:'neve prevista al suolo',tit:'Neve in arrivo',p:som('snowfall')/.4,cod:73,sog:.3,col:'#ffffff',con:'neve',em:'❄️'}};
+    const top=Object.entries(E).sort((p,q)=>q[1].p-p[1].p)[0];for(const e of Object.values(E))e.serie=S0(e.k);
+    // ore più a rischio: in parole, senza orari troppo precisi
+    const quando=k=>{const e=E[k],V=e.serie.filter(x=>Number.isFinite(x[1]));if(!V.length)return'';const M=Math.max(...V.map(x=>x[1])),m=Math.min(...V.map(x=>x[1])),ok=k==='gelo'?x=>x[1]<=m+1.5:x=>x[1]>=(k==='caldo'?M-2.5:M*e.sog);
+      const f=[[0,6],[6,12],[12,18],[18,24]].map(([p,q])=>V.filter(x=>x[0]>=p&&x[0]<q&&ok(x)).length>=2),N=['nella notte','al mattino','nel pomeriggio','in serata'],I=f.map((x,i)=>x?i:-1).filter(i=>i>=0);
+      if(!I.length)return'';if(I.length===4)return'Per tutta la giornata';if(I.length===1)return'Soprattutto '+N[I[0]];
+      const con=I.every((x,i)=>!i||x===I[i-1]+1);return con?`Dalla ${['notte','mattina','pomeriggio','sera'][I[0]]} alla ${['notte','mattina','pomeriggio','sera'][I.at(-1)]}`.replace('Dalla pomeriggio','Dal pomeriggio').replace('alla pomeriggio','al pomeriggio'):'Soprattutto '+elenco(I.map(i=>N[i]))};
+    // per tutta Roma: i municipi dove il fenomeno è più marcato
+    let zone={};if(a.comune){const MU={X:'Ostia',XV:'Cassia e Flaminia',VI:'Torri',IX:'Eur',XIII:'Aurelio',XIV:'Monte Mario',III:'Montesacro',IV:'Tiburtino'};
+      const Z=(await Promise.all(AREE.filter(z=>z.id.startsWith('z-roma-')).map(z=>previsione(z,'ultima').then(p=>{const o=oreDelGiorno(p.h,G),s=k=>o.map(x=>val(p.h,k,x.i)).filter(Number.isFinite);return{n:z.nome,vento:Math.max(...s('wind_gusts_10m')),pioggia:s('precipitation').reduce((q,x)=>q+x,0),caldo:Math.max(...s('temperature_2m')),gelo:-Math.min(...s('temperature_2m'))}}).catch(()=>null)))).filter(Boolean);
+      for(const k of['vento','pioggia','caldo','gelo']){const V=[...Z].sort((p,q)=>q[k]-p[k]);if(V.length<8)continue;const me=V[Math.floor(V.length/2)][k],su=V.filter(z=>k==='vento'?z[k]>=me*1.12:k==='pioggia'?z[k]>=me*1.25&&z[k]>=2:z[k]>=me+1.5).slice(0,3);if(su.length)zone[k]='Più esposti: '+elenco(su.map(z=>{const r=z.n.split(' ')[1];return z.n.replace('Municipio','Mun.')+(MU[r]?` (${MU[r]})`:'')}))}}
+    const e=v=>E[v.ev]||top[1];
+    return{g:G,info:{E},campi:[{k:'ev',et:'Evento',t:'scelta',opz:Object.entries(E).map(([k,x])=>[k,x.n]),v:top[0],largo:1},{k:'tit',et:'Titolo',v:v=>e(v).tit,largo:1},{k:'num',et:'Numero in evidenza',v:v=>e(v).num},{k:'et',et:'Spiegazione del numero',v:v=>e(v).et},
+      {k:'quando',et:'Quando',v:v=>quando(v.ev),largo:1},{k:'zone',et:'Zone più esposte',v:v=>zone[v.ev]||'',largo:1},...[0,1,2].map(j=>({k:'c'+j,et:'Consiglio '+(j+1),v:v=>CONSIGLI[e(v).con][j]||'',largo:1}))],
+      stato:top[1].p<1?'Per questo giorno non vedo eventi di rilievo: ho scelto il fenomeno più marcato, ma forse è meglio il post normale.':`Ho scelto «${top[1].n}» perché è il fenomeno più marcato del giorno. Puoi cambiarlo in «Modifica a mano».`}},
+    simboli:(v,D)=>{const e=D.info.E[v.ev];return e.cod==null?[]:[[e.cod,300,e.notte]]},
+    sfondo:v=>({vento:['#123a74','#4a7fb0'],pioggia:['#13294a','#3a6ea5'],temporali:['#1a1d33','#54497e'],caldo:['#9a2c0c','#f0932b'],gelo:['#123a6e','#6fa6d8'],neve:['#24405f','#8aa6c4']})[v.ev],
+    disegna(c,D,v,I){const e=D.info.E[v.ev];testata(c,D,'#fff');
+      if(I[0])c.drawImage(I[0],W-350,262,280,280);else{c.save();c.translate(W-210,400);c.scale(4.2,4.2);simboloRiga(c,'vento',0,0);c.restore()}
+      const t=v.tit.toUpperCase();let s=adatta(c,t,W-144-320,104,700);if(s>=64)testo(c,t,72,400,s,700);else aCapo(c,t,72,366,W-144-320,84,700,'#fff',84,2);
+      if(v.quando)testo(c,v.quando,74,t.length&&s<64?510:468,adatta(c,v.quando,W-144-320,42,600),600,'#ffe2a3');
+      const nw=testo(c,v.num,72,650,adatta(c,v.num,W-144,128,700),700,'#fff');const re=W-72-(72+nw+30);if(re>260)aCapo(c,v.et,72+nw+30,612,re,36,400,'rgba(255,255,255,.88)',42,2);else testo(c,v.et,74,700,36,400,'rgba(255,255,255,.88)');
+      // andamento ora per ora
+      const V=e.serie.filter(x=>Number.isFinite(x[1]));c.fillStyle='rgba(255,255,255,.10)';tondo(c,48,730,W-96,262,26);c.fill();
+      if(V.length){const temp=e.k==='temperature_2m',M=Math.max(...V.map(x=>x[1])),m=temp?Math.min(...V.map(x=>x[1]))-2:0,bw=(W-96-56)/24,y0=938,hh=160;
+        for(const[o,x]of V){const h=Math.max(4,(x-m)/((M-m)||1)*hh),f=v.ev==='gelo'?x<=m+3.5:v.ev==='caldo'?x>=M-2.5:x>=M*(e.sog||.6);c.globalAlpha=f?1:.38;c.fillStyle=e.col;tondo(c,76+o*bw+3,y0-h,bw-6,h,Math.min(7,h/2));c.fill()}c.globalAlpha=1;
+        for(const o of[0,6,12,18,23])testo(c,`${o}:00`,76+o*bw+bw/2,974,26,400,'rgba(255,255,255,.8)','center');}
+      let y=1016;if(v.zone){c.fillStyle='rgba(242,180,0,.95)';tondo(c,48,y,W-96,58,20);c.fill();testo(c,v.zone,W/2,y+40,adatta(c,v.zone,W-140,32,700),700,'#14264a','center');y+=70}
+      const C=[v.c0,v.c1,v.c2].filter(Boolean),ri=v.zone?50:58;if(C.length){c.fillStyle='rgba(255,255,255,.94)';tondo(c,48,y,W-96,20+C.length*ri,24);c.fill();C.forEach((t,i)=>{const yy=y+(v.zone?45:50)+i*ri;c.fillStyle='#f2b400';c.beginPath();c.arc(92,yy-11,9,0,7);c.fill();testo(c,t,118,yy,adatta(c,t,W-118-80,34,600),600,'#1d2733')})}
+      piede(c,'#fff')},
+    testo(D,v){const C=[v.c0,v.c1,v.c2].filter(Boolean);return[`${D.info.E[v.ev].em} ${v.tit} · ${D.area.etichetta}`,`🗓 ${cap(nomeG(D.g))}`,v.quando?`🕒 ${v.quando}`:null,`\n${v.num}: ${v.et}`,v.zone?`📍 ${v.zone}`:null,C.length?'\n'+C.map(x=>'• '+x).join('\n'):null].filter(x=>x!=null).join('\n')}}
+};
+// testata comune: marchio, zona e data (o titolo); piede con il marchio
+function testata(c,D,ink='#fff',tit){const ch=ink==='#fff'?'rgba(255,255,255,.85)':'rgba(29,39,51,.8)';if(ink!=='#fff'){c.fillStyle='#1f3f78';c.beginPath();c.arc(103,91,36,0,7);c.fill()}if(D.lg)c.drawImage(D.lg,ink==='#fff'?70:76,ink==='#fff'?58:64,ink==='#fff'?66:54,ink==='#fff'?66:54);testo(c,'MeteoL',146,106,42,700,ink);
+  const z=D.area.nome+(D.area.comune?'':' · Roma'),g=giorno(D.g),d=`${cap(GG[g.getDay()])} ${g.getDate()} ${MESI[g.getMonth()]}`;
+  if(tit){testo(c,tit,72,216,adatta(c,tit,W-144,82,700),700,ink);testo(c,z,74,272,adatta(c,z,W-144,42,400),400,ch)}
+  else{testo(c,z,72,200,adatta(c,z,W-144,66,700),700,ink);testo(c,d,74,246,36,400,ch)}}
+function piede(c,ink='#fff',t='MeteoL · previsioni su misura'){testo(c,t,W/2,H-28,adatta(c,t,W-100,26,600),600,ink,'center')}
+function aCentro(c,t,x,y,max,size,peso,col,riga,n){c.font=`${peso} ${size}px 'Titillium Web'`;if(n===1||c.measureText(t).width<=max){testo(c,t,x,y,adatta(c,t,max,size,peso),peso,col,'center');return 1}
+  const P=t.split(' '),R=[''];for(const p of P){const q=(R.at(-1)+' '+p).trim();if(c.measureText(q).width>max&&R.at(-1))R.push(p);else R[R.length-1]=q}R.slice(0,n).forEach((l,i)=>testo(c,l,x,y+i*riga,size,peso,col,'center'));return Math.min(R.length,n)}
+
+// ---- flusso dei contenuti diversi dalla giornata
+let XT=null;const TIPO=()=>$('so-tipo').value;
+const chiaveX=()=>`mod:${XT.area.id}:${iso(giorno(XT.g))}:x-${XT.tipo}`;
+function valoriX(M){const v={};for(const f of XT.campi)v[f.k]=M[f.k]??(typeof f.v==='function'?f.v(v):f.v);return v}
+function riempiX(){const M=leggi(chiaveX())||{},v=valoriX(M);XT.campi.forEach(f=>{const e=$('so-x-'+f.k);if(e&&e!==document.activeElement)e.value=v[f.k]})}
+function editorX(){const esc=t=>String(t).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
+  $('so-x-campi').innerHTML=XT.campi.map(f=>`<label${f.largo?' class="largo"':''}>${esc(f.et)}${f.t==='scelta'?`<select id="so-x-${f.k}">${f.opz.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select>`:`<input id="so-x-${f.k}"${f.t==='num'?' type="number" step="1"':''}>`}</label>`).join('');
+  const M0=leggi(chiaveX())||{},v0=valoriX(M0);XT.campi.forEach(f=>{if(f.opz&&!f.opz.some(o=>String(o[0])===String(v0[f.k])))$('so-x-'+f.k).add(new Option(descrMeteo(+v0[f.k]),v0[f.k]))});riempiX();
+  XT.campi.forEach(f=>$('so-x-'+f.k).addEventListener('input',()=>{const M=leggi(chiaveX())||{},x=$('so-x-'+f.k).value;M[f.k]=x;const{[f.k]:_,...R}=M;if(String(valoriX(R)[f.k])===x)delete M[f.k];
+    if(Object.keys(M).length)ricorda(chiaveX(),M);else{try{localStorage.removeItem('mr-social:'+chiaveX())}catch(e){}}riempiX();mostraX()}));
+  $('so-edx-box').open=Object.keys(M0).length>0}
+async function mostraX(){const T=ALTRI[XT.tipo],D={...XT,x:XT.tipo};ULT=D;const v=valoriX(leggi(chiaveX())||{});
+  const[lg,...I]=await Promise.all([immagine(2,72),...T.simboli(v,D).map(([c,l,n])=>immagine(c,l,!!n))]);if(ULT!==D)return;D.lg=lg;
+  const t=$('so-tela'),HH=FORMATI[$('so-formato').value]||1350;if(t.height!==HH)t.height=HH;const c=t.getContext('2d'),[a,b]=T.sfondo(v)||SFONDI.parz,g=c.createLinearGradient(0,0,W*.6,HH);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,HH);
+  c.save();c.translate(0,Math.round((HH-H)/2));T.disegna(c,D,v,I);c.restore();$('so-testo').value=T.testo(D,v)}
+async function aggiornaX(a,gen){const tipo=TIPO();
+  try{const P=await ALTRI[tipo].prepara(a);if(gen!==GEN)return;XT={...P,tipo,area:a};editorX();await mostraX();if(gen===GEN)$('so-stato').textContent=P.stato||'Grafica pronta.'}
+  catch(e){if(gen===GEN)$('so-stato').textContent='Non riesco a preparare la grafica: '+e.message+'.'}}
+function scegliTipo(){const t=TIPO(),std=t==='giorno';$('so-ed-box').hidden=!std;$('so-edx-box').hidden=std;$('so-stile').closest('label').hidden=!std;$('so-giorni-box').hidden=t==='weekend';
+  document.querySelectorAll('#v-social .so-giorni button').forEach((b,i)=>{b.hidden=t==='allerta'&&i===2;b.textContent=(t==='tre'?['Da oggi','Da domani','Da dopodomani']:['Oggi','Domani','Dopodomani'])[i]});
+  if(t==='allerta'&&G>1){G=1;document.querySelectorAll('#v-social .so-giorni button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.g===1))}}
+$('so-tipo').addEventListener('change',()=>{ricorda('tipo',TIPO());scegliTipo();aggiorna()});
+$('so-x-reset').addEventListener('click',()=>{if(!XT)return;try{localStorage.removeItem('mr-social:'+chiaveX())}catch(e){}riempiX();mostraX()});
 let PRONTO=null;
 window.mostraSocial=()=>{if(PRONTO){if(ULT)aggiorna();return}
   PRONTO=(async()=>{
   try{await Promise.all([caricaAree(),document.fonts.load("700 40px 'Titillium Web'"),document.fonts.load("400 40px 'Titillium Web'"),document.fonts.load("600 40px 'Titillium Web'")])}
   catch(e){$('so-stato').textContent='Non riesco a caricare l\'elenco delle zone.';PRONTO=null;return}
-  $('so-zona').value=leggi('zona')||'Casalotti · Roma';aggiorna();
+  $('so-zona').value=leggi('zona')||'Casalotti · Roma';const t0=leggi('tipo');if(ALTRI[t0])$('so-tipo').value=t0;scegliTipo();aggiorna();
 })()};
 
 })();
