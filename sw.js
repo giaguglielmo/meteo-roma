@@ -1,6 +1,6 @@
 // MeteoRoma: tiene in memoria la pagina, le icone e le librerie, così l'app si apre subito.
 // I dati meteo, le allerte e il radar non passano dalla memoria: arrivano sempre aggiornati dalla rete.
-const CACHE='meteoroma-2027-01-01d';
+const CACHE='meteoroma-2027-01-02a';
 const BASE=["./", "index.html", "manifest.webmanifest", "icone/icona-192.png", "icone/icona-512.png", "icone/apple-touch-icon.png", "icone/favicon-32.png"];
 const LIBRERIE=['cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
